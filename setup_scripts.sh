@@ -145,7 +145,7 @@ set_permissions() {
         find "$SCRIPTS/installer" -type f \( -name "*.sh" -o -name "*.py" -o -name "*.rb" \) -exec chmod u+x,g+x,o+x {} +
         RC3=$?
     else
-        echo "[INFO] installer directory not found; skipping."
+        echo "[INFO] The script will skip the installer directory because it was not found."
     fi
 
     echo "[INFO] Granting execute permissions to test scripts (*.sh, *.py, *.rb)."
@@ -154,7 +154,7 @@ set_permissions() {
         find "$SCRIPTS/test" -type f \( -name "*.sh" -o -name "*.py" -o -name "*.rb" \) -exec chmod u+x,g+x,o+x {} +
         RC4=$?
     else
-        echo "[INFO] test directory not found; skipping."
+        echo "[INFO] The script will skip the test directory because it was not found."
     fi
 
     echo "[INFO] Granting execute permissions to all files under scripts/cron/bin."
@@ -163,7 +163,7 @@ set_permissions() {
         find "$SCRIPTS/cron/bin" -type f -exec chmod u+x,g+x,o+x {} +
         RC5=$?
     else
-        echo "[INFO] cron/bin directory not found; skipping."
+        echo "[INFO] The script will skip the cron/bin directory because it was not found."
     fi
 
     if [ "$RC1" -eq 0 ] && [ "$RC2" -eq 0 ] && [ "$RC3" -eq 0 ] && [ "$RC4" -eq 0 ] && [ "$RC5" -eq 0 ]; then

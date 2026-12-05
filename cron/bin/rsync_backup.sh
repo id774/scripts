@@ -272,7 +272,7 @@ show_disk_information() {
     if command -v lsblk >/dev/null 2>&1; then
         echo "[INFO] Retrieving block device and filesystem information"
         if ! lsblk -o NAME,SIZE,TYPE,MODEL,SERIAL,FSTYPE,FSVER,UUID,FSAVAIL,FSUSE%,MOUNTPOINTS; then
-            echo "[WARN] Extended lsblk output failed; falling back to lsblk -f" >&2
+            echo "[WARN] The command for extended lsblk output failed. The script will use lsblk -f instead." >&2
             lsblk -f
         fi
     else
@@ -311,7 +311,7 @@ smart_info() {
         if [ -b "$DEVPATH" ]; then
             echo "[INFO] Attempting smartctl -a -d sat $DEVPATH"
             if ! smartctl -a -d sat "$DEVPATH"; then
-                echo "[INFO] -d sat failed for $DEVPATH, falling back to default"
+                echo "[INFO] The smartctl command with -d sat failed for $DEVPATH. The script will retry without -d sat."
                 smartctl -a "$DEVPATH"
             fi
         else
@@ -367,14 +367,14 @@ smart_check() {
         : > "$LONG_FLAG"
         echo "[INFO] Attempting smartctl -t long -d sat $DEVPATH"
         if ! smartctl -t long -d sat "$DEVPATH"; then
-            echo "[INFO] -d sat failed, falling back to smartctl -t long"
+            echo "[INFO] The smartctl command with -d sat failed. The script will retry with smartctl -t long."
             smartctl -t long "$DEVPATH"
         fi
     else
         : > "$SHORT_FLAG"
         echo "[INFO] Attempting smartctl -t short -d sat $DEVPATH"
         if ! smartctl -t short -d sat "$DEVPATH"; then
-            echo "[INFO] -d sat failed, falling back to smartctl -t short"
+            echo "[INFO] The smartctl command with -d sat failed. The script will retry with smartctl -t short."
             smartctl -t short "$DEVPATH"
         fi
     fi

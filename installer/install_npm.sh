@@ -163,7 +163,7 @@ run_global_install() {
 install_package() {
     echo "[INFO] Installing $1..."
     if ! run_global_install "$1"; then
-        echo "[WARN] Failed to install $1; continuing." >&2
+        echo "[WARN] The installation of $1 failed. The script will continue." >&2
     fi
     return 0
 }
@@ -172,7 +172,7 @@ install_package() {
 install_packages() {
     echo "[INFO] Updating npm to the latest version..."
     if ! run_global_install npm@latest; then
-        echo "[WARN] Failed to update npm; continuing." >&2
+        echo "[WARN] The npm update failed. The script will continue." >&2
     fi
 
     echo "[INFO] Installing selected npm development tools..."

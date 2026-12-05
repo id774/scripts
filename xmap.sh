@@ -60,7 +60,7 @@ check_commands() {
 apply_xmodmap() {
     file="$HOME/.Xmodmap"
     if [ ! -f "$file" ]; then
-        echo "[INFO] ~/.Xmodmap not found; skipped."
+        echo "[INFO] The script skipped loading ~/.Xmodmap because the file was not found."
         return 2
     fi
 

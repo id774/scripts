@@ -263,7 +263,7 @@ apply_lock_settings() {
         xfconf_settings_bool xfce4-screensaver /lock/enabled  false
         xfconf_settings_bool xfce4-screensaver /saver/enabled false
     else
-        echo "[INFO] xfce4-screensaver not found; skipping screensaver keys."
+        echo "[INFO] The script will skip the screensaver settings because xfce4-screensaver was not found."
     fi
 
     # Idling/blanking is handled by xset-rate autostart (installed below)
@@ -310,7 +310,7 @@ apply_panel_settings() {
             echo "[WARN] Failed to remove /panels/panel-2 subtree" >&2
         fi
     else
-        echo "[INFO] panel-2 not present; nothing to remove"
+        echo "[INFO] The panel-2 entry is absent, so there is nothing to remove."
     fi
 }
 

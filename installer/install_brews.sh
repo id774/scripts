@@ -116,7 +116,7 @@ install_brew() {
     set -- brew install "$package"
     echo "[INFO] Executing: $*"
     if ! "$@"; then
-        echo "[WARN] Failed to install $package; continuing." >&2
+        echo "[WARN] The installation of $package failed. The script will continue." >&2
     fi
     return 0
 }
@@ -134,7 +134,7 @@ main() {
     # Check Homebrew environment
     echo "[INFO] Running 'brew doctor' to check the system's Homebrew environment..."
     if ! brew doctor; then
-        echo "[WARN] brew doctor failed; continuing." >&2
+        echo "[WARN] The brew doctor command failed. The script will continue." >&2
     fi
 
     # Update Homebrew
@@ -142,7 +142,7 @@ main() {
     set -- brew update
     echo "[INFO] Executing: $*"
     if ! "$@"; then
-        echo "[WARN] brew update failed; continuing." >&2
+        echo "[WARN] The brew update command failed. The script will continue." >&2
     fi
 
     # Install essential tools and libraries
@@ -153,7 +153,7 @@ main() {
     set -- brew link openssl --force
     echo "[INFO] Executing: $*"
     if ! "$@"; then
-        echo "[WARN] Failed to link openssl; continuing." >&2
+        echo "[WARN] The attempt to link openssl failed. The script will continue." >&2
     fi
     install_brew wget
     install_brew nkf
@@ -178,7 +178,7 @@ main() {
     set -- brew cleanup
     echo "[INFO] Executing: $*"
     if ! "$@"; then
-        echo "[WARN] brew cleanup failed; continuing." >&2
+        echo "[WARN] The brew cleanup command failed. The script will continue." >&2
     fi
 
     echo "[INFO] Homebrew package installation completed."

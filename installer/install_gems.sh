@@ -131,7 +131,7 @@ install_gem() {
         echo "[INFO] Executing: $*"
     fi
     if ! "$@"; then
-        echo "[WARN] Failed to install $gem_name; continuing." >&2
+        echo "[WARN] The installation of $gem_name failed. The script will continue." >&2
     fi
     return 0
 }
@@ -146,7 +146,7 @@ install_gems() {
         echo "[INFO] Executing: $*"
     fi
     if ! "$@"; then
-        echo "[WARN] Failed to update RubyGems; continuing." >&2
+        echo "[WARN] The RubyGems update failed. The script will continue." >&2
     fi
 
     echo "[INFO] Installing essential Ruby gems..."
@@ -175,7 +175,7 @@ install_gems() {
 
     echo "[INFO] Listing installed gems..."
     if ! $GEM list --local; then
-        echo "[WARN] Failed to list installed gems; continuing." >&2
+        echo "[WARN] The attempt to list installed gems failed. The script will continue." >&2
     fi
     return 0
 }

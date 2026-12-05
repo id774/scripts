@@ -193,7 +193,7 @@ pull_repo() {
         if [ "$DRY_RUN" = true ]; then
             echo "[WARN] DRY RUN: Repository may not be writable: $repo" >&2
         else
-            echo "[WARN] Repository may not be writable; continuing with Git operations: $repo" >&2
+            echo "[WARN] The repository $repo may not be writable. Git operations will continue." >&2
         fi
     fi
 
