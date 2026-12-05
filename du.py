@@ -4,7 +4,7 @@
 # du.py: Simplified Disk Usage Reporting for macOS
 #
 #  Description:
-#  This script provides a simplified disk usage reporting on macOS,
+#  This script provides simplified disk usage reporting on macOS,
 #  similar to the 'du' command with a '--max-depth' option. It reports
 #  disk usage at a specified depth and displays the total usage of the
 #  top-level directory. The script now includes an option to include or

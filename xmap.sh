@@ -4,8 +4,8 @@
 # xmap.sh: Apply ~/.Xmodmap using xmodmap if available
 #
 #  Description:
-#  Load user's $HOME/.Xmodmap with xmodmap when both the command and the
-#  file are available.
+#  Load the user's $HOME/.Xmodmap file with xmodmap when both the command
+#  and the file are available.
 #
 #  Author: id774 (More info: https://id774.net)
 #  Source Code: https://github.com/id774/scripts

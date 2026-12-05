@@ -9,9 +9,9 @@
 #  a given datetime range. By default, it displays the modification time of each file next
 #  to the filename in UTC. Hidden directories are ignored by default unless the '-a'
 #  option is used. The '-f' option can be used to list filenames only, without
-#  path or modification time. The '-fp' option can be used to list full path with filename only,
-#  without modification time. Note: By default, all input and output times are treated as UTC,
-#  unless the '--localtime' option is used to use the local timezone instead.
+#  path or modification time. The '-fp' option can list full file paths
+#  without modification times. Note: By default, all input and output times
+#  are treated as UTC unless '--localtime' selects the local timezone.
 #
 #  Author: id774 (More info: https://id774.net)
 #  Source Code: https://github.com/id774/scripts
@@ -38,7 +38,7 @@
 #  -p, --path:      Directory path to search, defaults to current directory.
 #  -a, --all:       Include hidden directories in the search.
 #  -f, --filenames: List filenames only, without path or modification time.
-#  -fp, --fullpath: List full path and filename only, without modification time.
+#  -fp, --fullpath: List full file paths only, without modification times.
 #  -l, --localtime: Use local timezone for input and output times instead of UTC.
 #
 #  Requirements:
@@ -51,7 +51,7 @@
 #    all in UTC unless '--localtime' is used.
 #  - Hidden directories are ignored by default. Use the '-a' option to include them.
 #  - The '-f' option lists filenames only, without path or modification time.
-#  - The '-fp' option lists the full path and filename only, without modification time.
+#  - The '-fp' option lists full file paths only, without modification times.
 #  - Either the start datetime '-s' or the end datetime '-e' can be specified independently for
 #    more flexible searches, both expected to be in UTC unless '--localtime' is used.
 #
@@ -133,7 +133,7 @@ def parse_arguments():
     parser.add_argument('-p', '--path', default='.', help='Directory path to search, defaults to current directory.')
     parser.add_argument('-a', '--all', action='store_true', help='Include hidden directories in the search.')
     parser.add_argument('-f', '--filenames', action='store_true', help='List filenames only, without path or modification time.')
-    parser.add_argument('-fp', '--fullpath', action='store_true', help='List full path and filename only, without modification time.')
+    parser.add_argument('-fp', '--fullpath', action='store_true', help='List full file paths only, without modification times.')
     parser.add_argument('-l', '--localtime', action='store_true', help='Use local timezone for input and output times instead of UTC.')
     args = parser.parse_args()
 

@@ -96,7 +96,7 @@ run_target() {
     fi
     # Fallback to sh if readable but not executable
     if [ -r "$target" ]; then
-        echo "[WARN] Target not executable, invoking via sh: $target" >&2
+        echo "[WARN] The target $target is not executable. It will be run with sh." >&2
         sh "$target"
         return $?
     fi

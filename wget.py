@@ -5,7 +5,7 @@
 #
 #  Description:
 #  This Python script downloads a file from a given URL and saves it
-#  locally. It mimics basic functionality of the wget command.
+#  locally. It mimics the basic functionality of the wget command.
 #
 #  Author: id774 (More info: https://id774.net)
 #  Source Code: https://github.com/id774/scripts

@@ -103,7 +103,7 @@ command_exists() {
 restart_macos_sshd() {
     SSH_PLIST="/System/Library/LaunchDaemons/ssh.plist"
     if ! command_exists launchctl; then
-        echo "[ERROR] launchctl command not found. Unable to restart SSH on macOS." >&2
+        echo "[ERROR] SSH cannot be restarted on macOS because the launchctl command was not found." >&2
         exit 1
     fi
 
@@ -126,7 +126,7 @@ restart_linux_sshd() {
             return 1
         fi
     else
-        echo "[ERROR] systemctl not found. Unable to restart SSH." >&2
+        echo "[ERROR] SSH cannot be restarted because systemctl was not found." >&2
         exit 1
     fi
 }

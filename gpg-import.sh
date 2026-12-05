@@ -8,7 +8,7 @@
 #  invoking user's GPG keyring, then exports and dearmors it from that same
 #  keyring. The resulting binary keyring is installed to
 #  /usr/share/keyrings/PUBKEY.gpg with mode 0644, for use with APT's
-#  signed-by= option. Only works on Debian-based Linux systems.
+#  signed-by= option. This script works only on Debian-based Linux systems.
 #
 #  Author: id774 (More info: https://id774.net)
 #  Source Code: https://github.com/id774/scripts

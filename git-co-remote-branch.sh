@@ -7,7 +7,7 @@
 #  This script simplifies the process of checking out a remote branch in Git.
 #  It automatically creates a new local branch that tracks the specified remote branch.
 #  This is useful for quickly switching to and working on branches that exist
-#  on the remote repository but not yet locally. It checks for Git installation
+#  in the remote repository but not yet locally. It checks for Git installation
 #  before proceeding.
 #
 #  Author: id774 (More info: https://id774.net)

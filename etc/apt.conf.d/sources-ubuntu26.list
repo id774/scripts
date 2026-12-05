@@ -12,7 +12,7 @@ deb-src http://archive.ubuntu.com/ubuntu resolute main restricted universe multi
 deb     http://archive.ubuntu.com/ubuntu resolute-updates main restricted universe multiverse
 deb-src http://archive.ubuntu.com/ubuntu resolute-updates main restricted universe multiverse
 # ------------------------------------------------------------
-# Security Updates: Security fixes maintained by Ubuntu Security Team.
+# Security Updates: Security fixes maintained by the Ubuntu Security Team.
 deb     http://security.ubuntu.com/ubuntu resolute-security main restricted universe multiverse
 deb-src http://security.ubuntu.com/ubuntu resolute-security main restricted universe multiverse
 # ------------------------------------------------------------

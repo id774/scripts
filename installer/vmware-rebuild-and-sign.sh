@@ -5,10 +5,10 @@
 #
 #  Description:
 #  This script rebuilds VMware Workstation modules (vmmon/vmnet) for the
-#  current running kernel and signs them with a locally enrolled MOK key
+#  currently running kernel and signs them with a locally enrolled MOK key
 #  when they are unsigned. It is idempotent: already-signed modules are
 #  skipped. After signing, it runs depmod and attempts to modprobe both
-#  modules. Designed for Secure Boot environments on Debian-family systems.
+#  modules. It is designed for Secure Boot environments on Debian-family systems.
 #
 #  Author: id774 (More info: https://id774.net)
 #  Source Code: https://github.com/id774/scripts
@@ -177,7 +177,7 @@ rebuild_modules() {
 sign_module_if_needed() {
     modpath="$1"
     if ! has_module "$modpath"; then
-        echo "[WARN] Module not found: $modpath (skipping)"
+        echo "[WARN] The module $modpath was not found and will be skipped."
         return 0
     fi
     if is_signed "$modpath"; then

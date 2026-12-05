@@ -133,7 +133,7 @@ load_config() {
 validate_config() {
     # Check if necessary variables are set
     if [ -z "$SOURCE_DIRS" ] || [ -z "$FILE_PATTERNS" ] || [ -z "$DEST_DIR" ] || [ -z "$DEFAULT_PERMISSIONS" ]; then
-        echo "[ERROR] Configuration variables not set. Check sd_extract.conf." >&2
+        echo "[ERROR] Configuration variables are not set. Check sd_extract.conf." >&2
         exit 6
     fi
 
