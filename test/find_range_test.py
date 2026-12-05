@@ -7,8 +7,8 @@
 #  Tests the functionality of the find_range.py script, ensuring it correctly
 #  lists files modified after a specified date and time, and handles hidden
 #  directories and various options as specified. It now includes tests for
-#  the newly added '-fp' option to verify that the full path and filename
-#  are listed without modification time. Tests cover local timezone handling
+#  the newly added '-fp' option to verify that full file paths are listed
+#  without modification times. Tests cover local timezone handling
 #  with the '-l' option, ensuring both UTC and local timezone outputs are
 #  correctly formatted and calculated.
 #

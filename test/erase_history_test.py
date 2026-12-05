@@ -411,7 +411,7 @@ class EraseHistoryTest(unittest.TestCase):
             try:
                 os.symlink(self_path, cmd_path)
             except (AttributeError, NotImplementedError, OSError):
-                # If symlink is not available, skip this test.
+                # If the symbolic link cannot be created, skip the rest of this test.
                 return
 
             # Prepend temp dir to PATH so "erase_history.py" resolves to cmd_path.

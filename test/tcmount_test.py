@@ -147,16 +147,16 @@ class TestTcMount(unittest.TestCase):
 
     def check_truecrypt_installed(self):
         if not self.truecrypt_installed:
-            self.skipTest("TrueCrypt is not installed, skipping this test.")
+            self.skipTest("TrueCrypt is not installed.")
 
     def check_veracrypt_installed(self):
         if not self.veracrypt_installed:
-            self.skipTest("VeraCrypt is not installed, skipping this test.")
+            self.skipTest("VeraCrypt is not installed.")
 
     def check_both_installed(self):
         if not (self.truecrypt_installed and self.veracrypt_installed):
             self.skipTest(
-                "Neither TrueCrypt nor VeraCrypt is installed, skipping this test.")
+                "Neither TrueCrypt nor VeraCrypt is installed.")
 
     # -- argument-list builders -----------------------------------------
 

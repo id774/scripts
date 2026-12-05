@@ -153,7 +153,7 @@ initialize() {
     . "$CONF_FILE"
 
     if [ -z "$SCRIPTS" ] || [ -z "$JOBLOG" ] || [ -z "$python_versions" ] || [ -z "$ruby_versions" ]; then
-        echo "[ERROR] Configuration variables not set. Check run_tests.conf." >&2
+        echo "[ERROR] Configuration variables are not set. Check run_tests.conf." >&2
         exit 4
     fi
 

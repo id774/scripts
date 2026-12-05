@@ -5,7 +5,7 @@
 #
 #  Description:
 #  This script tests cal.py, which wraps the Unix 'cal' command or
-#  uses Python's calendar module as fallback. It verifies help output,
+#  uses Python's calendar module as a fallback. It verifies help output,
 #  fallback behavior, and correct dispatch to system cal.
 #
 #  Author: id774 (More info: https://id774.net)

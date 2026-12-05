@@ -5,7 +5,7 @@
 #
 #  Description:
 #  This script synchronizes dashcam files from a local directory to an
-#  external drive and organizes them into a yearly structured folder. It
+#  external drive and organizes them into folders by year. It
 #  requires a configuration file named 'dashcam_sync.conf' for specifying
 #  source and destination directories.
 #

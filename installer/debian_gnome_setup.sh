@@ -293,7 +293,7 @@ install_xfce4_terminal_profile() {
 
     # Ensure xfce4-terminal exists
     if ! command_is_usable xfce4-terminal; then
-        echo "[INFO] xfce4-terminal not found. Skipping terminal profile installation."
+        echo "[INFO] The terminal profile will not be installed because xfce4-terminal was not found."
         return 0
     fi
 

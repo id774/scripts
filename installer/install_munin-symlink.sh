@@ -221,7 +221,7 @@ uninstall() {
                 exit 1
             fi
         else
-            echo "[INFO] File not found, skipping: $file"
+            echo "[INFO] The file $file was not found and will be skipped."
         fi
     done
 

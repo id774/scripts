@@ -301,7 +301,7 @@ uninstall() {
                 exit 1
             }
         else
-            echo "[INFO] $path not found, skipping"
+            echo "[INFO] The path $path was not found and will be skipped."
         fi
     done
 

@@ -156,7 +156,7 @@ load_ignore_list() {
 
     IGNORE_DEFAULT_IP="127.0.0.1"
     if [ -z "$IGNORE_FILE" ]; then
-        echo "[WARN] Ignore file not found. Using default ignore IP: $IGNORE_DEFAULT_IP" >&2
+        echo "[WARN] The ignore file was not found. The default ignore IP address $IGNORE_DEFAULT_IP will be used." >&2
     fi
 }
 
