@@ -182,7 +182,7 @@ safe_symlink() {
 
     # Require source
     if [ ! -e "$src" ]; then
-        echo "[INFO] Source not found, skip: $src"
+        echo "[INFO] The script will skip the link operation because the source $src was not found."
         return 0
     fi
 
@@ -199,7 +199,7 @@ safe_symlink() {
     if [ -L "$link" ] || [ -f "$link" ]; then
         ${SUDO:-} rm -f "$link" || { echo "[ERROR] Failed to remove $link" >&2; return 1; }
     elif [ -d "$link" ]; then
-        echo "[WARN] $link is a directory; aborting to avoid destructive removal" >&2
+        echo "[WARN] $link is a directory. The script will stop this link operation to avoid removing the directory." >&2
         return 1
     fi
 

@@ -179,7 +179,7 @@ ${homebrew_prefix}/share/zsh/
         fi
     done
     if [ "$changed" -eq 0 ]; then
-        echo "[INFO] No target directories under prefix: $homebrew_prefix; nothing to do."
+        echo "[INFO] There are no target directories under the Homebrew prefix $homebrew_prefix. No action is needed."
         return 0
     fi
 }

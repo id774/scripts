@@ -155,7 +155,7 @@ disable_conflicting_freshclam_once() {
 
     if [ "$(systemctl is-enabled clamav-freshclam.service 2>/dev/null)" != enabled ] ||
        ! systemctl is-active --quiet clamav-freshclam.service; then
-        echo "[WARN] FreshClam daemon is not enabled and active; leaving one-shot updates unchanged." >&2
+        echo "[WARN] The FreshClam daemon is not both enabled and active. One-shot updates will remain unchanged." >&2
         return 0
     fi
 

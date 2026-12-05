@@ -133,14 +133,14 @@ check_reboot_required_files() {
 check_needrestart() {
     # needrestart is optional. Skip if not installed.
     if ! have_command needrestart; then
-        echo "[INFO] needrestart not installed; skipping needrestart check"
+        echo "[INFO] The needrestart check will be skipped because needrestart is not installed."
         return 2
     fi
 
     # needrestart typically needs root for accurate process inspection.
     # Running unprivileged may lead to incomplete results.
     if ! is_root; then
-        echo "[WARN] needrestart found but not running as root; skipping needrestart check"
+        echo "[WARN] The needrestart check will be skipped because the script is not running as root, although needrestart is installed."
         return 2
     fi
 

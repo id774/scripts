@@ -113,7 +113,7 @@ check_sshd_effective_config() {
 check_tcp_wrappers_effective() {
     sshd_path=$(command -v sshd 2>/dev/null)
     if [ -z "$sshd_path" ]; then
-        echo "[WARN] sshd not found; cannot determine whether TCP Wrappers is effective." >&2
+        echo "[WARN] It is not possible to determine whether TCP Wrappers is effective because sshd was not found." >&2
         return 0
     fi
 
@@ -127,7 +127,7 @@ check_tcp_wrappers_effective() {
                     echo "[INFO] TCP Wrappers does not appear effective for sshd (libwrap not linked)."
                 fi
             else
-                echo "[WARN] ldd not found; cannot determine whether TCP Wrappers is effective." >&2
+                echo "[WARN] It is not possible to determine whether TCP Wrappers is effective because ldd was not found." >&2
             fi
             ;;
         Darwin)
@@ -138,11 +138,11 @@ check_tcp_wrappers_effective() {
                     echo "[INFO] TCP Wrappers does not appear effective for sshd (libwrap not linked)."
                 fi
             else
-                echo "[WARN] otool not found; cannot determine whether TCP Wrappers is effective." >&2
+                echo "[WARN] It is not possible to determine whether TCP Wrappers is effective because otool was not found." >&2
             fi
             ;;
         *)
-            echo "[WARN] Unsupported OS '$os'; cannot determine whether TCP Wrappers is effective." >&2
+            echo "[WARN] It is not possible to determine whether TCP Wrappers is effective on the unsupported operating system '$os'." >&2
             ;;
     esac
     return 0

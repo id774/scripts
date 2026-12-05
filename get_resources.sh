@@ -226,7 +226,7 @@ gather_os_specific_info() {
         if command_exists lsblk; then
             echo "[INFO] Filesystems:"
             if ! lsblk -o NAME,SIZE,TYPE,MODEL,SERIAL,FSTYPE,FSVER,UUID,FSAVAIL,FSUSE%,MOUNTPOINTS; then
-                echo "[WARN] Extended lsblk output failed; falling back to lsblk -f" >&2
+                echo "[WARN] The command for extended lsblk output failed. The script will use lsblk -f instead." >&2
                 lsblk -f
             fi
         fi

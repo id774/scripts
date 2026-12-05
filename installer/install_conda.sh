@@ -135,7 +135,7 @@ install_lib() {
     set -- "$CONDA" install -p "$CONDA_BASE" -y "$package"
     echo "[INFO] Executing: $*"
     if ! "$@"; then
-        echo "[WARN] Failed to install $package; continuing." >&2
+        echo "[WARN] The installation of $package failed. The script will continue." >&2
     fi
     return 0
 }
@@ -146,7 +146,7 @@ install_libs() {
     set -- "$CONDA" update -n base -y conda
     echo "[INFO] Executing: $*"
     if ! "$@"; then
-        echo "[WARN] Failed to update Conda; continuing." >&2
+        echo "[WARN] The Conda update failed. The script will continue." >&2
     fi
 
     echo "[INFO] Installing essential libraries using Conda..."

@@ -169,7 +169,7 @@ is_signed() {
 rebuild_modules() {
     echo "[INFO] Rebuilding VMware modules for kernel $KVER (vmware-modconfig)"
     if ! sudo vmware-modconfig --console --install-all; then
-        echo "[WARN] vmware-modconfig failed; continuing to signing checks." >&2
+        echo "[WARN] The vmware-modconfig command failed. The script will continue with the signing checks." >&2
     fi
 }
 
@@ -248,7 +248,7 @@ main() {
     # Ensure module directory exists (created by vmware-modconfig when it succeeds)
     rebuild_modules
     if ! sudo test -d "$MODDIR"; then
-        echo "[WARN] $MODDIR not found yet; continuing (re-run after fixing build if needed)." >&2
+        echo "[WARN] The directory $MODDIR has not been found yet. The script will continue. Run the script again after fixing the build if necessary." >&2
     fi
 
     # Sign modules if needed

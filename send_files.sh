@@ -204,7 +204,7 @@ create_archive() {
     TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 
     if [ -z "$ARCHIVE_FILE_NAME" ]; then
-        echo "[WARN] ARCHIVE_FILE_NAME is not set; using default: secure_archive$ARCHIVE_EXT" >&2
+        echo "[WARN] ARCHIVE_FILE_NAME is not set. The default archive name secure_archive$ARCHIVE_EXT will be used." >&2
     fi
 
     ARCHIVE_BASENAME="${ARCHIVE_FILE_NAME:-secure_archive}"

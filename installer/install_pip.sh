@@ -130,7 +130,7 @@ install_lib() {
         echo "[INFO] Executing: $*"
     fi
     if ! "$@"; then
-        echo "[WARN] Failed to install $package; continuing." >&2
+        echo "[WARN] The installation of $package failed. The script will continue." >&2
     fi
     return 0
 }
@@ -145,7 +145,7 @@ install_libs() {
         echo "[INFO] Executing: $*"
     fi
     if ! "$@"; then
-        echo "[WARN] Failed to update pip; continuing." >&2
+        echo "[WARN] The pip update failed. The script will continue." >&2
     fi
 
     echo "[INFO] Installing essential Python libraries..."
