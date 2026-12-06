@@ -78,8 +78,8 @@ $SCRIPTS/example_script.sh
 
 Every executable carries a header block stating what it does, how it is invoked
 and what it expects. That header is the user-facing interface reference for
-using the executable as a black box, while the implementation establishes the
-behavior that currently occurs. For where each kind of script lives, see
+using the executable as a black box, while the implementation determines the
+script's actual behavior. For where each kind of script lives, see
 [Directory Structure](#5-directory-structure).
 
 For a repository-wide user-facing index of the available utilities, installers,
@@ -109,9 +109,8 @@ repository-wide shell script validation (`test/check_scripts.sh`) and header
 documentation check (`check_header_doc.py -a`). When their checker scripts are
 available, it also runs the Python code-quality dry run (`pyck.py`) against the
 top-level `*.py` files and `test/*.py`, and the compatibility check
-(`find_pycompat.py`). Checks that belong to the repository as a whole, rather
-than to one interpreter version, are wired there instead of into
-`run_tests.sh`.
+(`find_pycompat.py`). Repository-wide checks, rather than checks specific to an
+interpreter version, run from `cron/bin/run_tests` instead of `run_tests.sh`.
 
 ---
 
