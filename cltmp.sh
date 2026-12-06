@@ -50,7 +50,7 @@
 #      ./cltmp.sh
 #
 #  The script automatically detects the operating system and performs the appropriate
-#  cleanup actions. Ensure to have the necessary permissions before running.
+#  cleanup actions. Make sure you have the necessary permissions before running.
 #
 #  Requirements:
 #  - awk(1) for usage() header extraction
@@ -217,7 +217,7 @@ perform_cleanup() {
     rm -vf "$HOME"/*.swp "$HOME"/*.swo "$HOME"/*.bak "$HOME"/*.~ "$HOME"/*.old
     rm -vf "$HOME"/.*.swp "$HOME"/.*.swo "$HOME"/.*.bak "$HOME"/.*.~ "$HOME"/.*.old
 
-    echo "[INFO] Temporary and cached files cleanup completed."
+    echo "[INFO] Cleanup of temporary and cached files completed."
 }
 
 # Main entry point of the script
