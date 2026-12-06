@@ -137,7 +137,7 @@ def main():
     parser = OptionParser(usage)
     parser.add_option("-v", "--version", help="show the version and exit",
                       action="store_true", dest="version")
-    parser.add_option("-d", "--subdirectory", help="include sub directory",
+    parser.add_option("-d", "--subdirectory", help="include subdirectories",
                       action="store_true", dest="include_subdir")
     parser.add_option("-r", "--reversed", help="reverses the format of the output",
                       action="store_true", dest="reversed_format")
