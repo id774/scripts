@@ -194,7 +194,7 @@ desktop_environment() {
     smart_apt xfwm4 xfwm4-themes xfce4-goodies xfce4-terminal gnome-themes gnome-themes-extras
 }
 
-# Ja inputs packages
+# Japanese input method packages
 inputs_packages() {
     smart_apt fcitx5 fcitx5-mozc fcitx5-config-qt fcitx5-configtool
 }

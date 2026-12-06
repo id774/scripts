@@ -23,8 +23,8 @@
 #
 #  Test Cases:
 #    - Verifies that the script prints usage and exits with code 0 when invoked with -h option.
-#    - Detect f-strings usage when present.
-#    - Do not detect f-strings usage when absent.
+#    - Detect the use of f-strings when present.
+#    - Do not detect the use of f-strings when absent.
 #    - Detect subprocess.run usage when present.
 #    - Do not detect subprocess.run usage when absent.
 #    - Detect subprocess.DEVNULL usage when present.

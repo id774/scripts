@@ -27,7 +27,7 @@
 #  - This script is intended for Ubuntu-based systems only.
 #  - The currently running kernel will always be preserved.
 #  - If no old kernels are found, the script exits without making changes.
-#  - Ensure to review the listed kernels before executing the script.
+#  - Make sure to review the listed kernels before running the script.
 #
 #  Version History:
 #  v1.7 2026-07-11
