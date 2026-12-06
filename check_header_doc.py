@@ -12,7 +12,7 @@
 #  This script scans files under a target directory and checks the header
 #  documentation block bounded by separator lines (e.g., "########...").
 #  It detects missing comment markers inside that header block—specifically,
-#  blank lines that should be written as a comment line "#", and typo lines
+#  blank lines that should be written as a comment line "#", and malformed comment lines
 #  like "##" that should be "#". It also detects non-comment lines inside
 #  the header doc block.
 #
@@ -206,7 +206,7 @@ def check_file(path, quiet_mode):
             )
             continue
 
-        # Detect typo blank-comment lines like "##" (should be "#").
+        # Detect malformed blank comment lines such as "##" (should be "#").
         if BAD_BLANK_COMMENT_RE.match(lines[idx]):
             lineno = idx + 1
             hits.append(

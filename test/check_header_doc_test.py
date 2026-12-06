@@ -6,7 +6,7 @@
 #  Description:
 #  This script tests the header documentation consistency checker.
 #  It verifies that blank lines inside the header doc block (between the
-#  first and second separator lines) are detected, that typo lines like "##"
+#  first and second separator lines) are detected, that malformed comment lines such as "##"
 #  inside the header doc block are detected, and that content outside
 #  the header doc block is ignored. It also tests quiet mode, --all-files,
 #  and directory scanning via --root.
@@ -22,7 +22,7 @@
 #    - test_check_file_detects_blank_line_in_header_doc:
 #        Confirms that a blank line inside the header doc block is reported.
 #    - test_check_file_detects_typo_blank_comment_line_in_header_doc:
-#        Confirms that a typo line like "##" inside the header doc block is reported.
+#        Confirms that a malformed comment line such as "##" inside the header doc block is reported.
 #    - test_check_file_detects_non_comment_line_in_header_doc:
 #        Confirms that a non-comment line inside the header doc block is reported.
 #    - test_check_file_ignores_blank_line_outside_header_doc:

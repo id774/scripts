@@ -10,7 +10,7 @@
 #  Notes:
 #  - This script is intended for Debian-based systems only.
 #  - It will permanently remove residual config files of APT packages.
-#  - Ensure to review the script before running it.
+#  - Make sure to review the script before running it.
 #
 #  Author: id774 (More info: https://id774.net)
 #  Source Code: https://github.com/id774/scripts
