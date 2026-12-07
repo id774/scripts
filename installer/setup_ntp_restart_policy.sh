@@ -176,7 +176,7 @@ apply_dropins() {
         fi
         echo "[INFO] Created or updated files:${CREATED_FILES}"
     else
-        echo "[INFO] No changes; daemon-reload not required"
+        echo "[INFO] No changes were made, so daemon-reload is not required."
     fi
 }
 

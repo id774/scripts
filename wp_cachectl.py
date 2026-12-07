@@ -311,7 +311,7 @@ def do_l3_w3tc(wp_bin, wp_path, dry_run):
             die(EX_RUN, "Failed L3: W3TC flush (rc=%d)" % rc)
         return
 
-    log_warn("L3: W3 Total Cache not active/available; skip page cache flush")
+    log_warn("L3: W3 Total Cache is inactive or unavailable. Skipping the page cache flush.")
 
 
 def print_l4_guidance():
@@ -340,7 +340,7 @@ def cmd_status(wp_bin, wp_path):
 
     log_info("Event behavior summary:")
     log_info("  after-core-update:   (optional update-db) L1 -> L2 -> L3(if W3TC) + L4 guidance")
-    log_info("  after-plugin-update: default L2; optional L1; optional L3 with --l3-force")
+    log_info("  after-plugin-update: L2 by default. L1 is optional, as is L3 with --l3-force.")
     log_info("  after-theme-update:  L1 -> L2 -> L3(if W3TC) + L4 guidance")
     log_info("  troubleshoot:        stepwise with --level 1..4")
 

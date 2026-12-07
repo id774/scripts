@@ -257,7 +257,7 @@ def list_block_devices():
     if run_command(["lsblk", "-o", columns]) == 0:
         return 0
 
-    print("[WARN] Detailed lsblk output failed; falling back to lsblk -f.", file=sys.stderr)
+    print("[WARN] Detailed lsblk output failed. The script will use lsblk -f instead.", file=sys.stderr)
     if run_command(["lsblk", "-f"]) == 0:
         return 0
 
