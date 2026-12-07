@@ -217,7 +217,7 @@ enable_and_reload_fail2ban() {
 
     echo "[INFO] Reloading fail2ban"
     if ! sudo fail2ban-client reload; then
-        echo "[ERROR] fail2ban reload reported an issue; see /var/log/fail2ban.log" >&2
+        echo "[ERROR] fail2ban reload reported an issue. See /var/log/fail2ban.log" >&2
         exit 1
     fi
 }

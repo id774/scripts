@@ -286,7 +286,7 @@ class TestWpCachectl(unittest.TestCase):
             w3tc_active=False
         )
         self.assertEqual(rc, 0)
-        self.assertIn("L3: W3 Total Cache not active/available; skip", out)
+        self.assertIn("L3: W3 Total Cache is inactive or unavailable. Skipping", out)
 
     def test_w3tc_used_when_active(self):
         rc, out, err, fake = self._run_main(

@@ -209,7 +209,7 @@ validate_and_restart() {
         if sudo systemctl restart rsyslog; then
             restarted=1
         else
-            echo "[WARN] systemctl restart failed; trying legacy service manager" >&2
+            echo "[WARN] systemctl restart failed. The script will try the legacy service manager." >&2
         fi
     fi
 

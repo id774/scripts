@@ -187,7 +187,7 @@ install_or_update_keyring() {
         if [ -z "$CUR_FPR" ]; then
             # Branch A: The existing keyring is present but unreadable (corrupted or invalid).
             # Action: Replace it with the freshly fetched key (self-heal).
-            echo "[WARN] Existing keyring is unreadable; replacing with the fresh key."
+            echo "[WARN] Existing keyring is unreadable. The installer will replace it with the fresh key."
             if ! sudo cp "$TMP_KEY_RING" "$KEYRING"; then
                 echo "[ERROR] Failed to update keyring $KEYRING" >&2
                 rm -f "$TMP_KEY_PUB" "$TMP_KEY_RING"

@@ -73,7 +73,7 @@
 #  - deferred-sync reinstallation requires $HOME/deferred-sync/install.sh.
 #  - Cron installers run as the invoking user and perform their own privilege
 #    escalation. The caller must already have their required normal access
-#    rights; job selection does not verify access inside each installer.
+#    rights. Job selection does not verify access inside each installer.
 #
 #  Exit Status:
 #  - If the system is not Linux, the script exits with an error.

@@ -276,7 +276,7 @@ class TestLuksMount(unittest.TestCase):
             self.assertEqual(luksmount.main(), 0)
         self.assertEqual([c[0][0] for c in mock_run.call_args_list],
                          [self.LSBLK_DETAILED, ['lsblk', '-f']])
-        self.assertIn('[WARN] Detailed lsblk output failed; falling back to lsblk -f.',
+        self.assertIn('[WARN] Detailed lsblk output failed. The script will use lsblk -f instead.',
                       sys.stderr.getvalue())
         mock_process.assert_not_called()
 
@@ -289,7 +289,7 @@ class TestLuksMount(unittest.TestCase):
         self.assertEqual([c[0][0] for c in mock_run.call_args_list],
                          [self.LSBLK_DETAILED, ['lsblk', '-f']])
         err = sys.stderr.getvalue()
-        self.assertIn('[WARN] Detailed lsblk output failed; falling back to lsblk -f.', err)
+        self.assertIn('[WARN] Detailed lsblk output failed. The script will use lsblk -f instead.', err)
         self.assertIn('[ERROR] Failed to list block devices.', err)
         mock_process.assert_not_called()
 
