@@ -1,6 +1,11 @@
 scripts Repository Version History
 ==================================
 
+v2.0.5 (Release Date: TBD)
+--------------------------
+- Improve English in documentation, source comments, and diagnostic messages,
+  and clarify repository maintenance policies.
+
 v2.0.4 (2026-11-24)
 -------------------
 - Change remove-repo.sh to confirm deletion by default, add --dry-run, and
