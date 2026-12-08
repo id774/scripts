@@ -5,6 +5,8 @@ v2.0.5 (Release Date: TBD)
 --------------------------
 - Improve English in documentation, source comments, and diagnostic messages,
   and clarify repository maintenance policies.
+- Add -f and --full-upgrade options to apt-upgrade.sh for full system
+  upgrades.
 
 v2.0.4 (2026-11-24)
 -------------------
