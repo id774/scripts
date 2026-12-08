@@ -8,7 +8,8 @@
 #  system using `apt-get`. It performs the following steps:
 #    1. Checks if the environment supports `apt-get`.
 #    2. Updates the package list (`apt-get update`).
-#    3. Upgrades all installed packages to the latest versions (`apt-get upgrade`).
+#    3. Upgrades installed packages using `apt-get upgrade` or
+#       `apt-get dist-upgrade`, depending on the selected option.
 #    4. Cleans up unnecessary cached packages (`apt-get autoclean`).
 #    5. Removes unused packages and dependencies (`apt-get autoremove`).
 #
@@ -18,8 +19,19 @@
 #  Contact: idnanashi@gmail.com
 #
 #  Usage:
-#  Run the script directly without any arguments:
+#  Perform a standard upgrade:
 #      ./apt-upgrade.sh
+#
+#  Perform a full upgrade:
+#      ./apt-upgrade.sh -f
+#      ./apt-upgrade.sh --full-upgrade
+#
+#  Options:
+#      -f, --full-upgrade: Perform a full upgrade.
+#      -h, --help:         Display help and exit.
+#      -v, --version:      Display version information and exit.
+#  A full upgrade may install or remove packages as needed to resolve
+#  changes in package dependencies.
 #
 #  Requirements:
 #  - Debian-based system with apt-get(8) available.
@@ -27,12 +39,14 @@
 #  - Network connectivity for package index and downloads.
 #
 #  Exit Status:
-#  0: System package maintenance completed successfully.
+#  0: Package maintenance completed or usage information was displayed.
 #  1: Sudo privilege or apt-get maintenance operation failed.
 #  126: A required command exists but is not executable.
 #  127: A required command is not installed.
 #
 #  Version History:
+#  v2.0 2026-12-08
+#       Add -f and --full-upgrade options to support full system upgrades.
 #  v1.7 2026-09-20
 #       Use the shared apt-get prerequisite contract and propagate package
 #       maintenance failures.
@@ -91,19 +105,22 @@ check_sudo() {
 # System update and upgrade
 apt_upgrade() {
     sudo apt-get update &&
-    sudo apt-get -y upgrade &&
+    sudo apt-get -y "$1" &&
     sudo apt-get autoclean &&
     sudo apt-get -y autoremove
 }
 
 # Main entry point of the script
 main() {
+    upgrade_command=upgrade
     case "$1" in
         -h|--help|-v|--version) usage ;;
+        -f|--full-upgrade) upgrade_command=dist-upgrade ;;
+        -*) usage ;;
     esac
     check_commands apt-get
     check_sudo
-    if ! apt_upgrade; then
+    if ! apt_upgrade "$upgrade_command"; then
         echo "[ERROR] System package upgrade failed." >&2
         return 1
     fi
