@@ -176,8 +176,8 @@ v2.0 (2026-07-31)
 - Honor a preset ZSH_ROOT in dot_zshrc and skip the search path loop.
 - Specify UTF-8 encoding for html2yaml.py, usershells.py, userlist.py,
   apache_calculater.py.
-- Exclude symlinks from chmodtree.py ownership normalization; --chown-symlinks
-  opts back in.
+- Exclude symlinks from chmodtree.py ownership normalization unless
+  --chown-symlinks is specified.
 - Adopt the new chmodtree.py symlink policy in the fix-permissions and
   rsync_backup workflows.
 - Fix png_info.py to process every glob-matched file instead of exiting after the
