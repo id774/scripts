@@ -7,6 +7,8 @@ v2.0.5 (Release Date: TBD)
   and clarify repository maintenance policies.
 - Add -f and --full-upgrade options to apt-upgrade.sh for full system
   upgrades.
+- Add short ownership options -u and -g to chmodtree.py and use them in the
+  fix-permissions and rsync_backup workflows, which require v3.4 or later.
 
 v2.0.4 (2026-11-24)
 -------------------

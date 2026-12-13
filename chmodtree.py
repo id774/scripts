@@ -55,8 +55,9 @@
 #                          chmod files
 #    -d DIRS, --dirs=DIRS  chmod directories
 #    -n NAME, --name=NAME  name pattern of find (ex. -n '*.sh')
-#    --user=USER           normalize owner with chown
-#    --group=GROUP         normalize group with chown
+#    -u USER, --user=USER   normalize owner with chown
+#    -g GROUP, --group=GROUP
+#                          normalize group with chown
 #    --chown-symlinks      include symbolic links in owner/group
 #                          normalization (uses chown -h)
 #    --force               apply chmod/chown to all matched entries without
@@ -64,7 +65,7 @@
 #
 #  Options include --sudo to execute with superuser privileges, --quiet to
 #  reduce output verbosity, --files and --dirs to specify chmod permissions for
-#  files and directories, --user and --group to normalize ownership,
+#  files and directories, -u (--user) and -g (--group) to normalize ownership,
 #  --chown-symlinks to opt in to symbolic link ownership normalization, --name
 #  to filter by filename pattern, and --force to restore the previous
 #  all-matched reapplication behavior.
@@ -93,6 +94,8 @@
 #          chmodtree.py -f 0644 -d 0755 your_dir3
 #      Normalize permissions and ownership for a data tree:
 #          chmodtree.py -s -q -f 0644 -d 0755 --user root --group root your_dir4
+#      Normalize permissions and ownership using short options:
+#          chmodtree.py -s -q -f 0644 -d 0755 -u root -g root your_dir4
 #      Normalize executable shell scripts only:
 #          chmodtree.py -f 0755 -n '*.sh' your_dir5
 #      Reapply chmod/chown to all matched entries even if already correct:
@@ -108,6 +111,8 @@
 #    but is provided by GNU coreutils, macOS/BSD chown, and current BusyBox.
 #
 #  Version History:
+#  v3.4 2026-12-13
+#       Add -u and -g as short options for --user and --group.
 #  v3.3 2026-09-17
 #       Continue command lookup past non-executable PATH candidates to a
 #       later executable candidate.
@@ -204,8 +209,8 @@ def setup_option_parser():
     parser.add_option("-d", "--dirs", dest="dirs", help="chmod directories")
     parser.add_option("-n", "--name", dest="name",
                       help="name pattern of find (ex. -n '*.sh')")
-    parser.add_option("--user", dest="user", help="normalize owner with chown")
-    parser.add_option("--group", dest="group", help="normalize group with chown")
+    parser.add_option("-u", "--user", dest="user", help="normalize owner with chown")
+    parser.add_option("-g", "--group", dest="group", help="normalize group with chown")
     parser.add_option("--chown-symlinks", help="include symbolic links in owner/group normalization (uses chown -h)",
                       action="store_true", dest="chown_symlinks")
     parser.add_option("--force", help="apply chmod/chown to all matched entries",
