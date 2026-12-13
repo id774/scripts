@@ -27,8 +27,10 @@
 #  Requirements:
 #  - Must be executed with sufficient permissions to change ownership
 #    and modify file attributes (typically as root).
-#  - chmodtree v3.2 or later must be installed and available in PATH, since
-#    fix-permissions.conf relies on its --chown-symlinks option.
+#  - chmodtree must be installed and available in PATH. The supplied
+#    fix-permissions.conf requires v3.4 or later for the -u and -g options.
+#    Existing configurations using only the long ownership options and
+#    --chown-symlinks remain compatible with v3.2 or later.
 #  - The `mail` command must be installed and configured to send emails.
 #  - Ensure the `nkf` command is installed for UTF-8 email conversion.
 #

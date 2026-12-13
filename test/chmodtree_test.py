@@ -24,7 +24,9 @@
 #      python test/chmodtree_test.py
 #
 #  Test Cases:
-#    - Verifies that the script prints usage and exits with code 0 when invoked with -h option.
+#    - Verify that -h displays the usage and ownership options and exits with code 0.
+#    - Verify that short and long ownership options accept the same values.
+#    - Verify that combined permission and ownership options produce equivalent parser results.
 #    - Verify check_filesystem_tool does nothing (no output, no exit) when the
 #      command exists and is executable.
 #    - Verify check_filesystem_tool prints an error and exits with code 127 when
@@ -56,6 +58,8 @@
 #    - Verify main checks chown only when owner/group options are used.
 #
 #  Version History:
+#  v1.7 2026-12-13
+#       Add regression tests for the short ownership options and help output.
 #  v1.6 2026-09-17
 #       Add regression coverage for find_filesystem_tool_candidate() continuing
 #       past non-executable PATH candidates to a later executable one.
@@ -120,10 +124,53 @@ class TestChmodTree(unittest.TestCase):
 
         self.assertEqual(proc.returncode, 0)
         self.assertIn('Usage:', out.decode('utf-8'))
-        self.assertIn('--user=USER', out.decode('utf-8'))
-        self.assertIn('--group=GROUP', out.decode('utf-8'))
+        self.assertIn('-u USER, --user=USER', out.decode('utf-8'))
+        self.assertIn('-g GROUP, --group=GROUP', out.decode('utf-8'))
         self.assertIn('--chown-symlinks', out.decode('utf-8'))
         self.assertIn('--force', out.decode('utf-8'))
+
+    def test_ownership_option_aliases(self):
+        """ Test short and long ownership options with the actual parser. """
+        cases = [
+            ([], None, None),
+            (['-u', 'root'], 'root', None),
+            (['-g', 'adm'], None, 'adm'),
+            (['--user', 'root'], 'root', None),
+            (['--group', 'adm'], None, 'adm'),
+            (['-u', 'root', '-g', 'adm'], 'root', 'adm'),
+            (['-uroot', '-gadm'], 'root', 'adm'),
+            (['--user=root', '--group=adm'], 'root', 'adm'),
+            (['--user', 'root', '--group', 'adm'], 'root', 'adm'),
+            (['-u', 'root', '--group', 'adm'], 'root', 'adm'),
+            (['--user', 'root', '-g', 'adm'], 'root', 'adm'),
+            (['--u', 'root', '--g', 'adm'], 'root', 'adm'),
+            (['--user', 'first', '-u', 'root', '-g', 'first', '--group', 'adm'],
+             'root', 'adm'),
+        ]
+        for arguments, user, group in cases:
+            options, args = chmodtree.setup_option_parser().parse_args(arguments + ['target'])
+            self.assertEqual(options.user, user)
+            self.assertEqual(options.group, group)
+            self.assertEqual(args, ['target'])
+
+    def test_combined_ownership_short_options_match_long_options(self):
+        """ Test equivalent option values for combined permission and ownership requests. """
+        parser = chmodtree.setup_option_parser()
+        short_options, short_args = parser.parse_args([
+            '-s', '-q', '-u', 'root', '-g', 'root', '-d', '0755', '-f', '0644', 'target tree'
+        ])
+        long_options, long_args = parser.parse_args([
+            '-s', '-q', '--user', 'root', '--group', 'root', '-d', '0755', '-f', '0644', 'target tree'
+        ])
+        self.assertEqual(vars(short_options), vars(long_options))
+        self.assertEqual(short_args, ['target tree'])
+        self.assertEqual(long_args, ['target tree'])
+        self.assertEqual(short_options.user, 'root')
+        self.assertEqual(short_options.group, 'root')
+        self.assertEqual(short_options.dirs, '0755')
+        self.assertEqual(short_options.files, '0644')
+        self.assertTrue(short_options.sudo)
+        self.assertTrue(short_options.quiet)
 
     @patch('chmodtree.os.access')
     @patch('chmodtree.find_filesystem_tool_candidate')

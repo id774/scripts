@@ -85,7 +85,7 @@
 #    whose current ownership or permissions differ from the requested values:
 #    root:root ownership, 0755 directories, and 0644 files.
 #  - Symbolic links preserved by rsync -a are left unmodified by ownership
-#    normalization, since chmodtree excludes symbolic links from --user/--group
+#    normalization, since chmodtree excludes symbolic links from ownership
 #    normalization by default. This avoids following a preserved symlink that
 #    points outside the synchronized data area.
 #
@@ -117,15 +117,17 @@
 #  Requirements:
 #  - The system must have `get-device` command installed and available in PATH.
 #  - rsync must be installed.
-#  - chmodtree v3.2 or later is required only when permission normalization is
-#    actually run. v3.2 or later is required specifically because it excludes
-#    symbolic links from ownership normalization by default. Earlier versions
-#    dereferenced symlinks preserved by rsync -a and could alter ownership of
-#    files outside the synchronized data area.
+#  - chmodtree v3.4 or later is required only when permission normalization
+#    is actually run, since the script uses the -u and -g options. Starting
+#    with v3.2, chmodtree excludes symbolic links from ownership normalization
+#    by default. Earlier versions dereferenced symlinks preserved by rsync -a
+#    and could alter ownership of files outside the synchronized data area.
 #  - findmnt or stat is used to determine the destination filesystem type for
 #    local disk-to-disk permission normalization decisions.
 #
 #  Version History:
+#  v4.5  2026-12-13 - Use short ownership options and require chmodtree
+#                     v3.4 or later.
 #  v4.4  2026-10-12 - Report installed encryption tool versions in compact form,
 #                     including cryptsetup and retaining legacy tools.
 #  v4.3  2026-10-09 - Report filesystem usage and detailed block-device information
@@ -451,8 +453,8 @@ normalize_local_data_area_permissions() {
     fi
 
     echo "[INFO] Applying ownership and permission normalization to $DATA_AREA_PATH"
-    echo "[INFO] Running: chmodtree -q --user root --group root -d 0755 -f 0644 $DATA_AREA_PATH"
-    chmodtree -q --user root --group root -d 0755 -f 0644 "$DATA_AREA_PATH" || return 1
+    echo "[INFO] Running: chmodtree -q -u root -g root -d 0755 -f 0644 $DATA_AREA_PATH"
+    chmodtree -q -u root -g root -d 0755 -f 0644 "$DATA_AREA_PATH" || return 1
 
     echo "[INFO] Permission normalization completed: $DATA_AREA_PATH"
     return 0
