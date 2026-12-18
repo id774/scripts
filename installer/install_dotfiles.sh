@@ -15,7 +15,18 @@
 #  Contact: idnanashi@gmail.com
 #
 #  Usage:
-#      ./install_dotfiles.sh
+#      ./install_dotfiles.sh [-s] [-a] [-k]
+#
+#  Options:
+#      -s, --ssh:            Copy ~/.ssh/config and ~/.ssh/known_hosts to the
+#                            accounts that receive dotfiles.
+#      -a, --ssh-admin-auth: Copy ~/.ssh/authorized_keys to the admin account.
+#      -k, --ssh-admin-key:  Copy ~/.ssh/id_rsa and ~/.ssh/id_rsa.pub to the
+#                            admin account.
+#      -h, --help:           Display help and exit.
+#      -v, --version:        Display version information and exit.
+#  These SSH options can be used together. If none is given, no SSH files are
+#  copied. An unsupported option shows an error and this usage.
 #
 #  Features:
 #  - Deploys dotfiles such as .zshrc, .vimrc, .gitconfig, .emacs, etc.
@@ -28,8 +39,21 @@
 #  - Deploys dotfiles and configures user environments.
 #  - Automatically detects and sets up configurations for multiple users.
 #  - Run with appropriate permissions if modifying system-wide settings.
+#  - SSH files missing from ~/.ssh are skipped without stopping the script.
+#  - id_rsa and id_rsa.pub are copied only when both exist.
+#
+#  Warning:
+#  - With -a, the admin account allows SSH login with the same keys as the
+#    account running the script.
+#  - With -k, the admin account has the same private key as the account
+#    running the script.
+#  - Files are copied to /home/admin and /Users/admin if they exist, without
+#    checking that an admin user exists.
 #
 #  Version History:
+#  v3.5 2026-12-18
+#       Stop copying SSH files by default. Add options to copy them, including
+#       SSH keys for the admin account.
 #  v3.4 2026-08-22
 #       Use POSIX find for first-level home directory operations.
 #  v3.3 2026-07-11
@@ -211,6 +235,69 @@ copy_ssh_file_if_exists() {
     sudo chown -R "$dest_user:$(id -gn "$dest_user")" "$dest_ssh"
 }
 
+# Copy ~/.ssh/config and ~/.ssh/known_hosts to the given account if -s is set
+deploy_ssh_client_files() {
+    [ "$DEPLOY_SSH" -eq 1 ] || return 0
+    copy_ssh_file_if_exists "$1" "$2" config
+    copy_ssh_file_if_exists "$1" "$2" known_hosts
+}
+
+# Copy one file from ~/.ssh to an admin home and report whether it is new
+copy_admin_ssh_file() {
+    dest_home="$1"
+    name="$2"
+    mode="$3"
+
+    src="$HOME/.ssh/$name"
+    dest_ssh="$dest_home/.ssh"
+    dest="$dest_ssh/$name"
+
+    # Skip if source and destination are the same file
+    if [ -e "$dest" ] && [ "$src" -ef "$dest" ]; then
+        echo "[INFO] Skipping copy: source and destination are identical for admin ($name)"
+        return 0
+    fi
+
+    if sudo test -e "$dest"; then
+        echo "[INFO] Copying .ssh/$name to admin over the existing file ($dest)"
+    else
+        echo "[INFO] Copying .ssh/$name to admin as a new file ($dest)"
+    fi
+    sudo mkdir -p "$dest_ssh"
+    sudo cp "$OPTIONS" "$src" "$dest"
+    sudo chmod 0700 "$dest_ssh"
+    sudo chmod "$mode" "$dest"
+    sudo chown -R "admin:$(id -gn admin)" "$dest_ssh"
+}
+
+# Copy the requested SSH files to each existing admin home directory
+deploy_admin_ssh_files() {
+    copy_auth="$DEPLOY_ADMIN_AUTH"
+    copy_key="$DEPLOY_ADMIN_KEY"
+
+    if [ "$copy_auth" -eq 1 ] && [ ! -f "$HOME/.ssh/authorized_keys" ]; then
+        echo "[WARN] Skipping authorized_keys for admin because $HOME/.ssh/authorized_keys does not exist." >&2
+        copy_auth=0
+    fi
+    if [ "$copy_key" -eq 1 ]; then
+        if [ ! -f "$HOME/.ssh/id_rsa" ] || [ ! -f "$HOME/.ssh/id_rsa.pub" ]; then
+            echo "[WARN] Skipping id_rsa and id_rsa.pub for admin because one of them is missing from $HOME/.ssh." >&2
+            copy_key=0
+        fi
+    fi
+
+    for admin_home in /home/admin /Users/admin; do
+        [ -d "$admin_home" ] || continue
+        if [ "$copy_auth" -eq 1 ]; then
+            copy_admin_ssh_file "$admin_home" authorized_keys 0600
+        fi
+        if [ "$copy_key" -eq 1 ]; then
+            copy_admin_ssh_file "$admin_home" id_rsa 0600
+            copy_admin_ssh_file "$admin_home" id_rsa.pub 0644
+        fi
+    done
+}
+
 # Deploy dotfiles and create necessary directories for a given user
 deploy_dotfiles() {
     echo "[INFO] Copying dotfiles to $1."
@@ -226,8 +313,7 @@ deploy_dotfiles() {
 deploy_dotfiles_to_others() {
     if [ -d "$1" ]; then
         deploy_dotfiles "$1"
-        copy_ssh_file_if_exists "$1" "$2" config
-        copy_ssh_file_if_exists "$1" "$2" known_hosts
+        deploy_ssh_client_files "$1" "$2"
         # Recursively set ownership of the entire service or system account home.
         # Descendants are included intentionally, unlike ordinary user homes.
         sudo chown -R "$2:$(id -gn "$2")" "$1"
@@ -244,8 +330,7 @@ deploy_dotfiles_to_mac() {
         if [ -d "$user_home" ] && id "$user" >/dev/null 2>&1; then
             echo "[INFO] Deploying dotfiles to macOS user: $user"
             deploy_dotfiles "$user_home"
-            copy_ssh_file_if_exists "$user_home" "$user" config
-            copy_ssh_file_if_exists "$user_home" "$user" known_hosts
+            deploy_ssh_client_files "$user_home" "$user"
             sudo chown "$user:$(id -gn "$user")" "$user_home"
             sudo find "$user_home" ! -path "$user_home" -prune -exec chown "$user:$(id -gn "$user")" {} +
         fi
@@ -260,8 +345,7 @@ deploy_dotfiles_to_linux() {
         if [ -d "/home/$1" ]; then
             echo "[INFO] Deploying dotfiles to Linux user: $1"
             deploy_dotfiles "/home/$1"
-            copy_ssh_file_if_exists "/home/$1" "$1" config
-            copy_ssh_file_if_exists "/home/$1" "$1" known_hosts
+            deploy_ssh_client_files "/home/$1" "$1"
             sudo chown "$1:$(id -gn "$1")" "/home/$1"
             sudo find "/home/$1" ! -path "/home/$1" -prune -exec chown "$1:$(id -gn "$1")" {} +
         fi
@@ -274,11 +358,20 @@ bulk_deploy() {
     test -d "/home" && test -d "/home/$USER" && find /home ! -path /home -prune -type d -exec sudo chmod 0750 {} +
     test -d /home/opt && sudo chmod 0755 /home/opt
 
-    # Harden local SSH source permissions if present
-    if [ -d "$HOME/.ssh" ]; then
+    # Harden local SSH source permissions for the requested files
+    if [ "$DEPLOY_SSH" -eq 1 ] || [ "$DEPLOY_ADMIN_AUTH" -eq 1 ] || [ "$DEPLOY_ADMIN_KEY" -eq 1 ]; then
         chmod 0700 "$HOME/.ssh"
+    fi
+    if [ "$DEPLOY_SSH" -eq 1 ]; then
         [ -f "$HOME/.ssh/config" ] && chmod 0600 "$HOME/.ssh/config"
         [ -f "$HOME/.ssh/known_hosts" ] && chmod 0600 "$HOME/.ssh/known_hosts"
+    fi
+    if [ "$DEPLOY_ADMIN_AUTH" -eq 1 ]; then
+        [ -f "$HOME/.ssh/authorized_keys" ] && chmod 0600 "$HOME/.ssh/authorized_keys"
+    fi
+    if [ "$DEPLOY_ADMIN_KEY" -eq 1 ]; then
+        [ -f "$HOME/.ssh/id_rsa" ] && chmod 0600 "$HOME/.ssh/id_rsa"
+        [ -f "$HOME/.ssh/id_rsa.pub" ] && chmod 0644 "$HOME/.ssh/id_rsa.pub"
     fi
 
     deploy_dotfiles_to_linux \
@@ -316,19 +409,56 @@ bulk_deploy() {
     deploy_dotfiles_to_others /usr/lib/oracle/xe oracle
     deploy_dotfiles_to_others /export/home/solaris solaris
     deploy_dotfiles_to_others /var/lib/jenkins jenkins
+
+    deploy_admin_ssh_files
+}
+
+# Skip all SSH files with a warning when ~/.ssh does not exist
+check_ssh_source_dir() {
+    if [ "$DEPLOY_SSH" -eq 0 ] && [ "$DEPLOY_ADMIN_AUTH" -eq 0 ] && [ "$DEPLOY_ADMIN_KEY" -eq 0 ]; then
+        return 0
+    fi
+    if [ ! -d "$HOME/.ssh" ]; then
+        echo "[WARN] Skipping all SSH files because $HOME/.ssh does not exist." >&2
+        DEPLOY_SSH=0
+        DEPLOY_ADMIN_AUTH=0
+        DEPLOY_ADMIN_KEY=0
+    fi
 }
 
 # Main entry point of the script
 main() {
-    case "$1" in
-        -h|--help|-v|--version) usage ;;
-    esac
+    DEPLOY_SSH=0
+    DEPLOY_ADMIN_AUTH=0
+    DEPLOY_ADMIN_KEY=0
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            -h|--help|-v|--version)
+                usage
+                ;;
+            -s|--ssh)
+                DEPLOY_SSH=1
+                ;;
+            -a|--ssh-admin-auth)
+                DEPLOY_ADMIN_AUTH=1
+                ;;
+            -k|--ssh-admin-key)
+                DEPLOY_ADMIN_KEY=1
+                ;;
+            *)
+                echo "[ERROR] Unknown option: $1" >&2
+                usage
+                ;;
+        esac
+        shift
+    done
 
     # Check if required commands are available and executable
     check_commands cp mkdir chmod chown id rm ln find zsh uname touch
     check_scripts
-    setup_environment "$1"
+    setup_environment
     check_sudo
+    check_ssh_source_dir
 
     echo "[INFO] Starting dotfiles deployment process."
     bulk_deploy

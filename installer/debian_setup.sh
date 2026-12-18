@@ -8,7 +8,8 @@
 #    - Shell & accounts:
 #        * Set /bin/zsh as the login shell for the current user and for root.
 #    - Dotfiles & editors:
-#        * Install base dotfiles via installer/install_dotfiles.sh.
+#        * Install base dotfiles and SSH files, including keys for the admin
+#          account, via installer/install_dotfiles.sh.
 #        * dot_zsh: clone or update id774/dot_zsh, symlink to $HOME/dot_zsh, then run install_dotzsh.sh.
 #        * dot_vim: when Vim is available, run installer/install_dotvim.sh.
 #        * dot_emacs: when Emacs is available and local configs are absent, clone id774/dot_emacs,
@@ -83,6 +84,9 @@
 #  - Individual cron installer failures are reported without stopping setup.
 #
 #  Version History:
+#  v2.6 2026-12-18
+#       Copy SSH files with install_dotfiles.sh, including keys for the admin
+#       account.
 #  v2.5 2026-11-16
 #       Refresh selected cron jobs and log setup script execution.
 #       Install missing Munin plugins without overwriting deployed copies.
@@ -231,8 +235,8 @@ set_zsh_to_default() {
 
 # Install various dotfiles configurations
 install_dot_files() {
-    echo "[INFO] Executing: $SCRIPTS/installer/install_dotfiles.sh"
-    "$SCRIPTS/installer/install_dotfiles.sh"
+    echo "[INFO] Executing: $SCRIPTS/installer/install_dotfiles.sh --ssh --ssh-admin-auth --ssh-admin-key"
+    "$SCRIPTS/installer/install_dotfiles.sh" --ssh --ssh-admin-auth --ssh-admin-key
 }
 
 install_dot_zsh() {
