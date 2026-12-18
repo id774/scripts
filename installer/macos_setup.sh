@@ -6,7 +6,8 @@
 #  Description:
 #  Apply the following macOS setup steps in order:
 #    - Dotfiles & editors:
-#        * Install base dotfiles via installer/install_dotfiles.sh.
+#        * Install base dotfiles and SSH files, including keys for the admin
+#          account, via installer/install_dotfiles.sh.
 #        * dot_zsh: clone/update id774/dot_zsh, create $HOME/dot_zsh symlink,
 #          then run install_dotzsh.sh.
 #        * dot_vim: when Vim is available, run installer/install_dotvim.sh.
@@ -53,6 +54,9 @@
 #  - Exits if sudo privileges are not granted.
 #
 #  Version History:
+#  v2.6 2026-12-18
+#       Copy SSH files with install_dotfiles.sh, including keys for the admin
+#       account.
 #  v2.5 2026-11-16
 #       Log setup scripts before execution.
 #  v2.4 2026-09-25
@@ -137,8 +141,8 @@ check_sudo() {
 
 # Install various dotfiles configurations
 install_dot_files() {
-    echo "[INFO] Executing: $SCRIPTS/installer/install_dotfiles.sh"
-    "$SCRIPTS/installer/install_dotfiles.sh"
+    echo "[INFO] Executing: $SCRIPTS/installer/install_dotfiles.sh --ssh --ssh-admin-auth --ssh-admin-key"
+    "$SCRIPTS/installer/install_dotfiles.sh" --ssh --ssh-admin-auth --ssh-admin-key
 }
 
 install_dot_zsh() {
