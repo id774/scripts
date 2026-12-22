@@ -12,6 +12,8 @@ v2.0.5 (Release Date: TBD)
 - Stop copying SSH files by default in install_dotfiles.sh, and add options to
   copy them, including SSH keys for the admin account.
 - Refresh APT metadata before installing Google Chrome on Debian.
+- Replace Munin Node wildcard addresses with IPv4 while preserving
+  comments, symbolic links, and unchanged configuration files.
 
 v2.0.4 (2026-11-24)
 -------------------
