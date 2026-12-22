@@ -26,6 +26,9 @@
 #  - Internet connectivity is required for package installation.
 #  - Ensure that $SCRIPTS is set correctly before execution.
 #  - Apache is installed and managed by this script as a required service.
+#  - Munin Node uses IPv4 when its configuration specifies a wildcard
+#    listening address, preserving inline comments and symbolic links.
+#    Explicit listening addresses and unchanged files are not rewritten.
 #
 #  Exit Status:
 #  - If the system is not Linux, the script exits with an error.
@@ -33,6 +36,9 @@
 #  - Errors from underlying commands should be resolved based on their output.
 #
 #  Version History:
+#  v1.8 2026-12-22
+#       Replace Munin Node wildcard addresses with IPv4 while preserving
+#       comments, symbolic links, and unchanged configuration files.
 #  v1.7 2026-09-11
 #       Provision Apache with Munin so htpasswd and the restarted Apache
 #       service are established by package installation instead of startup
@@ -102,6 +108,14 @@ check_commands() {
     done
 }
 
+# Check if sed supports --follow-symlinks
+check_sed_follow_symlinks() {
+    if ! sudo sed --follow-symlinks '' /dev/null >/dev/null 2>&1; then
+        echo "[ERROR] sed does not support --follow-symlinks." >&2
+        exit 1
+    fi
+}
+
 # Check if the user has sudo privileges
 check_sudo() {
     check_commands sudo
@@ -133,6 +147,40 @@ configure_munin() {
     test -f /home/backup/etc/munin/apache.conf && sudo cp /home/backup/etc/munin/apache.conf /etc/munin/apache.conf
     sudo chown root:root /etc/munin/apache.conf
     test -f /etc/munin/apache24.conf && sudo rm -vf /etc/munin/apache24.conf && sudo ln -snf /etc/munin/apache.conf /etc/munin/apache24.conf
+}
+
+# Configure Munin Node to support systems with IPv6 disabled
+configure_munin_node() {
+    echo "[INFO] Configuring Munin Node..."
+    if ! sudo test -f /etc/munin/munin-node.conf; then
+        echo "[ERROR] Failed to configure Munin Node." >&2
+        exit 1
+    fi
+
+    sudo grep -q \
+        '^[[:space:]]*host[[:space:]][[:space:]]*\*[[:space:]]*\(#.*\)\{0,1\}$' \
+        /etc/munin/munin-node.conf
+    case $? in
+        0)
+            # Wildcard address found, proceed with the update
+            ;;
+        1)
+            # No wildcard address found, skip the update
+            return 0
+            ;;
+        *)
+            # Configuration inspection failed, abort installation
+            echo "[ERROR] Failed to configure Munin Node." >&2
+            exit 1
+            ;;
+    esac
+
+    if ! sudo sed --follow-symlinks -i \
+        's/^[[:space:]]*host[[:space:]][[:space:]]*\*[[:space:]]*\(#.*\)\{0,1\}$/host 0.0.0.0\1/' \
+        /etc/munin/munin-node.conf; then
+        echo "[ERROR] Failed to configure Munin Node." >&2
+        exit 1
+    fi
 }
 
 # Configure authentication
@@ -171,12 +219,14 @@ main() {
     # Perform initial checks
     check_system
     check_scripts
-    check_commands systemctl apt-get cp chown chmod rm ln
+    check_commands systemctl apt-get cp chown chmod rm ln grep sed
     check_sudo
+    check_sed_follow_symlinks
 
     # Run the installation process
     install_munin
     configure_munin
+    configure_munin_node
     configure_authentication
     restart_services
     "$SCRIPTS/installer/munin_plugins_links.sh" -c
