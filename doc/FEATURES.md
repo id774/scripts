@@ -910,8 +910,8 @@ Browser installation through a package manager.
 ### install_google_chrome.sh
 
 Installs Google Chrome Stable on Debian and configures its official APT source.
-Verifies the vendor signing key and leaves regular APT metadata refresh to
-normal package maintenance.
+Verifies the vendor signing key and refreshes APT metadata before installing
+the package when it is not already installed.
 
 ## 26. Automated Operations in cron/bin
 
