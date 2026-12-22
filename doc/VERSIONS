@@ -11,6 +11,7 @@ v2.0.5 (Release Date: TBD)
   fix-permissions and rsync_backup workflows, which require v3.4 or later.
 - Stop copying SSH files by default in install_dotfiles.sh, and add options to
   copy them, including SSH keys for the admin account.
+- Refresh APT metadata before installing Google Chrome on Debian.
 
 v2.0.4 (2026-11-24)
 -------------------

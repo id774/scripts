@@ -20,8 +20,8 @@
 #    5) Install Google Chrome Stable only when it is not already installed.
 #
 #  Note:
-#    This script intentionally does not run `apt update`. Ensure package
-#    metadata is refreshed by your regular operations before running it.
+#    This script runs `apt update` only when Google Chrome is not installed,
+#    because the repository it adds has no package metadata yet.
 #
 #  Design goals:
 #    - Idempotence: running the script multiple times converges to a stable
@@ -51,6 +51,8 @@
 #    - Sudo privilege for system modifications
 #
 #  Version History:
+#  v1.4 2026-12-22
+#       Refresh APT metadata before installing Google Chrome.
 #  v1.3 2026-10-20
 #       Stop when writing the Google Chrome APT repository entry fails.
 #  v1.2 2026-07-11
@@ -264,14 +266,10 @@ configure_repository() {
 }
 
 # Ensure the package is installed while keeping re-runs quiet.
-# This function assumes APT metadata is already up to date (no `apt update`
-# here). It checks whether google-chrome-stable is installed and installs it
-# only when absent to maintain idempotence and reduce noise.
+# It checks whether google-chrome-stable is installed, and refreshes APT
+# metadata and installs it only when absent to maintain idempotence and reduce
+# noise.
 install_package_if_needed() {
-    # apt metadata refresh is intentionally omitted by design.
-    # If installation fails due to stale metadata, run `sudo apt update` outside
-    # this script as part of your regular maintenance flow.
-
     # Check if the Chrome package is already installed.
     if dpkg -s google-chrome-stable >/dev/null 2>&1; then
         # Branch A: Package is already present.
@@ -280,6 +278,11 @@ install_package_if_needed() {
     else
         # Branch B: Package is not installed yet.
         # Action: Proceed with installation through APT.
+        echo "[INFO] Updating APT package metadata..."
+        if ! sudo apt update; then
+            echo "[ERROR] Failed to update APT package metadata." >&2
+            exit 1
+        fi
         echo "[INFO] Installing google-chrome-stable..."
         if ! sudo apt install -y google-chrome-stable; then
             echo "[ERROR] Failed to install google-chrome-stable." >&2
