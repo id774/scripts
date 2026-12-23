@@ -20,6 +20,7 @@
 #        * Settings Manager <Primary><Alt>w
 #    - Lock & idle behavior: keep manual lock, disable auto lock/blank
 #    - Appearance: prefer dark color scheme. Set GTK theme Adwaita-dark when available
+#    - Japanese input: register Mozc as an IBus engine and keep existing engines
 #    - Panels: remove panel-2 and keep panel-1 only
 #    - Wallpaper: set to none (no image)
 #    - Power management: disable display power management and sleep timeouts (AC/Battery)
@@ -46,6 +47,8 @@
 #  - If DBus session is not available, execution is halted.
 #
 #  Version History:
+#  v1.4 2026-12-23
+#       Register Mozc as an IBus engine while keeping existing engines.
 #  v1.3 2026-09-20
 #       Align check_commands and keep awk usage-only. Localize desktop and file
 #       capabilities via executable detection and continue after local failures.
@@ -278,6 +281,58 @@ apply_dark_mode_settings() {
     xfconf_settings_string xsettings /Net/IconThemeName "Adwaita"
 }
 
+# ----- Japanese input settings -------------------------------------------
+
+# Register Mozc in a gsettings list while keeping the existing entries
+register_mozc_engine() {
+    # Args: SCHEMA KEY ENTRY
+    schema="$1"
+    key="$2"
+    entry="$3"
+
+    case "$(dpkg-query -W -f='${Status}' ibus-mozc 2>/dev/null)" in
+        *" ok installed") ;;
+        *)
+            echo "[WARN] Mozc was not registered because ibus-mozc is not installed." >&2
+            return 0
+            ;;
+    esac
+
+    if ! current_value="$(gsettings get "$schema" "$key" 2>/dev/null)"; then
+        echo "[WARN] Mozc was not registered because $schema $key could not be read." >&2
+        return 0
+    fi
+
+    case "$current_value" in
+        *"$entry"*)
+            echo "[INFO] Mozc is already registered in $schema $key."
+            return 0
+            ;;
+        *"[]")
+            # A single Mozc entry would stop the desktop from adding its keyboard layout.
+            echo "[WARN] Mozc was not registered because $schema $key is empty. Log in again and rerun this script." >&2
+            return 0
+            ;;
+        *) new_value="${current_value%]}, $entry]" ;;
+    esac
+
+    if ! gsettings set "$schema" "$key" "$new_value"; then
+        echo "[WARN] Failed to register Mozc in $schema $key." >&2
+        return 0
+    fi
+
+    case "$(gsettings get "$schema" "$key" 2>/dev/null)" in
+        *"$entry"*) echo "[INFO] Mozc was registered in $schema $key." ;;
+        *) echo "[WARN] Mozc registration could not be confirmed in $schema $key." >&2 ;;
+    esac
+    return 0
+}
+
+# Register Mozc as an IBus engine for Xfce sessions
+register_mozc_ibus_engine() {
+    register_mozc_engine org.freedesktop.ibus.general preload-engines "'mozc-jp'"
+}
+
 # ----- power management settings ------------------------------------------
 
 # Disable display power management and sleep timeouts (AC/Battery)
@@ -490,6 +545,7 @@ main() {
     apply_lock_settings
     apply_power_settings
     apply_dark_mode_settings
+    register_mozc_ibus_engine
     install_xfce4_terminal_profile
     install_xmodmap_autostart
     install_xset_autostart

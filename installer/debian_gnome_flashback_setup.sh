@@ -23,6 +23,7 @@
 #    - Appearance: prefer dark color scheme and set Adwaita-dark when available
 #    - Keyboard repeat: enabled, with default delay=200ms and interval=25ms
 #      (overridable via env)
+#    - Japanese input: register Mozc as an input source and keep existing sources
 #    - Profiles & autostart: install xfce4-terminal profile. Install xmodmap autostart entry
 #    - Optional: reset gnome-panel to defaults on user confirmation
 #    - Confirm before applying settings and before optional gnome-panel reset
@@ -46,6 +47,8 @@
 #  - If DBus session is not available, execution is halted.
 #
 #  Version History:
+#  v2.8 2026-12-23
+#       Register Mozc as an input source while keeping existing sources.
 #  v2.7 2026-11-11
 #       Check gsettings writable output so read-only keys are skipped
 #       instead of attempting an update.
@@ -255,6 +258,56 @@ apply_keyboard_repeat_settings() {
     gsettings_settings org.gnome.desktop.peripherals.keyboard repeat-interval "uint32 $interval"
 }
 
+# Register Mozc in a gsettings list while keeping the existing entries
+register_mozc_engine() {
+    # Args: SCHEMA KEY ENTRY
+    schema="$1"
+    key="$2"
+    entry="$3"
+
+    case "$(dpkg-query -W -f='${Status}' ibus-mozc 2>/dev/null)" in
+        *" ok installed") ;;
+        *)
+            echo "[WARN] Mozc was not registered because ibus-mozc is not installed." >&2
+            return 0
+            ;;
+    esac
+
+    if ! current_value="$(gsettings get "$schema" "$key" 2>/dev/null)"; then
+        echo "[WARN] Mozc was not registered because $schema $key could not be read." >&2
+        return 0
+    fi
+
+    case "$current_value" in
+        *"$entry"*)
+            echo "[INFO] Mozc is already registered in $schema $key."
+            return 0
+            ;;
+        *"[]")
+            # A single Mozc entry would stop the desktop from adding its keyboard layout.
+            echo "[WARN] Mozc was not registered because $schema $key is empty. Log in again and rerun this script." >&2
+            return 0
+            ;;
+        *) new_value="${current_value%]}, $entry]" ;;
+    esac
+
+    if ! gsettings set "$schema" "$key" "$new_value"; then
+        echo "[WARN] Failed to register Mozc in $schema $key." >&2
+        return 0
+    fi
+
+    case "$(gsettings get "$schema" "$key" 2>/dev/null)" in
+        *"$entry"*) echo "[INFO] Mozc was registered in $schema $key." ;;
+        *) echo "[WARN] Mozc registration could not be confirmed in $schema $key." >&2 ;;
+    esac
+    return 0
+}
+
+# Register Mozc as an input source for GNOME sessions
+register_mozc_input_source() {
+    register_mozc_engine org.gnome.desktop.input-sources sources "('ibus', 'mozc-jp')"
+}
+
 # ----- dconf helpers -----------------------------------------------------
 
 # Load dconf subtree from file and verify
@@ -446,6 +499,7 @@ main() {
     apply_lock_settings
     apply_dark_mode_settings
     apply_keyboard_repeat_settings
+    register_mozc_input_source
     install_xfce4_terminal_profile
     install_xmodmap_autostart
     import_gnome_keybindings

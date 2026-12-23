@@ -14,6 +14,9 @@ v2.0.5 (Release Date: TBD)
 - Refresh APT metadata before installing Google Chrome on Debian.
 - Replace Munin Node wildcard addresses with IPv4 while preserving
   comments, symbolic links, and unchanged configuration files.
+- Replace Fcitx 5 with IBus on Debian desktops, register Mozc as an input
+  source, and report whether the input method packages are installed.
+- Install GNOME backgrounds and the JPEG XL loader on Debian desktops.
 
 v2.0.4 (2026-11-24)
 -------------------
