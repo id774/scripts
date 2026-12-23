@@ -552,13 +552,13 @@ behavior.
 
 ### debian_gnome_flashback_setup.sh
 
-Configures GNOME Flashback appearance, workspaces, shortcuts, and session
-behavior.
+Configures GNOME Flashback appearance, workspaces, shortcuts, input sources, and
+session behavior.
 
 ### debian_gnome_setup.sh
 
-Configures GNOME Shell appearance, workspaces, shortcuts, and related background
-services.
+Configures GNOME Shell appearance, workspaces, shortcuts, input sources, and
+related background services.
 
 ## 20. macOS Full Setup
 

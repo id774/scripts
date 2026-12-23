@@ -10,7 +10,7 @@
 #        * Xfce components and themes: xfwm4, xfwm4-themes, xfce4-goodies, xfce4-terminal
 #        * GNOME themes: gnome-themes, gnome-themes-extras
 #    - Japanese input method:
-#        * fcitx5, fcitx5-mozc, fcitx5-config-qt, fcitx5-configtool
+#        * im-config, ibus, ibus-mozc
 #    - Fonts:
 #        * ttf-bitstream-vera, fonts-vlgothic, fonts-dejavu, fonts-ipafont, fonts-ipaexfont
 #    - GUI package managers:
@@ -19,7 +19,7 @@
 #        * gstreamer1.0-libav
 #        * (optional) proprietary codecs or extras as needed
 #    - Icon and artwork themes:
-#        * papirus-icon-theme, bibata-cursor-theme
+#        * papirus-icon-theme, bibata-cursor-theme, gnome-backgrounds, libjxl-gdk-pixbuf
 #    - Desktop configuration tools:
 #        * dconf-cli, gnome-tweaks
 #    - Utilities:
@@ -28,7 +28,7 @@
 #        * Browsers: firefox, firefox-locale-ja, chromium, chromium-l10n
 #        * Mail: thunderbird, thunderbird-locale-ja
 #        * Office: libreoffice
-#        * Editors and IME helpers: fcitx5-mozc, emacs-mozc, mozc-server, mozc-utils-gui
+#        * Editors and IME helpers: emacs-mozc, mozc-server, mozc-utils-gui
 #        * File and image tools: thunar, gthumb
 #        * Media and comms: vlc, pidgin
 #        * Documents and readers: xpdf, evince, comix, fbreader
@@ -58,10 +58,15 @@
 #  The script requires an existing desktop environment and does not install
 #  one on its own. It checks if each package is already installed to prevent
 #  unnecessary reinstallation. A package install failure is visible in the
-#  apt-get output and does not stop later package attempts. Reaching the end
-#  of a normal batch traversal returns 0.
+#  apt-get output and does not stop later package attempts. After all package
+#  attempts, the script reports whether the Japanese input method packages are
+#  installed. A missing package produces a warning and does not change the exit
+#  status. Reaching the end of a normal batch traversal returns 0.
 #
 #  Version History:
+#  v2.5 2026-12-23
+#       Replace Fcitx 5 with IBus, report whether its packages are installed, and
+#       add GNOME backgrounds with the JPEG XL loader required to display them.
 #  v2.4 2026-09-20
 #       Own desktop prerequisites locally, detect optional tasksel by executable
 #       path with session fallback, and describe package work as best-effort.
@@ -196,7 +201,7 @@ desktop_environment() {
 
 # Japanese input method packages
 inputs_packages() {
-    smart_apt fcitx5 fcitx5-mozc fcitx5-config-qt fcitx5-configtool
+    smart_apt im-config ibus ibus-mozc
 }
 
 # Font packages
@@ -216,9 +221,9 @@ codec_packages() {
     # smart_apt ubuntu-restricted-extras
 }
 
-# Icon packages
+# Icon and artwork packages
 icon_packages() {
-    smart_apt papirus-icon-theme bibata-cursor-theme
+    smart_apt papirus-icon-theme bibata-cursor-theme gnome-backgrounds libjxl-gdk-pixbuf
 }
 
 # Configuration tools
@@ -239,8 +244,25 @@ remote_desktop_packages() {
 # Optional packages
 optional_packages() {
     smart_apt thunderbird thunderbird-locale-ja firefox firefox-locale-ja \
-              fcitx5-mozc emacs-mozc mozc-server mozc-utils-gui libreoffice gthumb thunar bittorrent-gui ktorrent qbittorrent \
+              emacs-mozc mozc-server mozc-utils-gui libreoffice gthumb thunar bittorrent-gui ktorrent qbittorrent \
               vlc pidgin xpdf evince comix fbreader wireshark xtightvncviewer chromium chromium-l10n
+}
+
+# Report whether the Japanese input method packages are installed
+verify_inputs_packages() {
+    missing_packages=""
+    for pkg in im-config ibus ibus-mozc; do
+        if [ "$(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -c "ok installed")" -eq 0 ]; then
+            missing_packages="$missing_packages $pkg"
+        fi
+    done
+
+    if [ -z "$missing_packages" ]; then
+        echo "[INFO] All Japanese input method packages are installed."
+    else
+        echo "[WARN] Some Japanese input method packages are not installed:$missing_packages" >&2
+    fi
+    return 0
 }
 
 # Main entry point of the script
@@ -264,6 +286,7 @@ main() {
     utils_packages
     remote_desktop_packages
     optional_packages
+    verify_inputs_packages
 
     echo "[INFO] Debian desktop package installation processing completed."
     return 0
