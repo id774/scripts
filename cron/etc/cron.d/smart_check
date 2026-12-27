@@ -1,0 +1,6 @@
+# Scheduled execution of SMART self-tests
+
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+11 02 * * 6 root test -x /etc/cron.exec/smart_check && /etc/cron.exec/smart_check short
+11 03 1 * * root test -x /etc/cron.exec/smart_check && /etc/cron.exec/smart_check long

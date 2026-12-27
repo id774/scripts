@@ -1,6 +1,11 @@
 scripts Repository Version History
 ==================================
 
+v2.0.6 (Release Date: TBD)
+--------------------------
+- Add smart_check.sh to run SMART self-tests on configured disks, with an
+  installer that schedules it as a cron job.
+
 v2.0.5 (2026-12-25)
 -------------------
 - Improve English in documentation, source comments, and diagnostic messages,

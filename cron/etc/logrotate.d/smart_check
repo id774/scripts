@@ -1,0 +1,9 @@
+/var/log/sysadmin/smart_check.log {
+  daily
+  compress
+  delaycompress
+  notifempty
+  missingok
+  create 0640 root adm
+  rotate 90
+}

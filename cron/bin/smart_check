@@ -1,0 +1,143 @@
+#!/bin/sh
+
+########################################################################
+# smart_check: SMART Self-Test Job and Notification Script
+#
+#  Description:
+#  This script runs scheduled SMART self-tests. It is intended to be
+#  executed automatically via cron. It delegates the work to an external
+#  script (smart_check.sh), records logs, and optionally emails the log
+#  when a problem is found.
+#
+#  Author: id774 (More info: https://id774.net)
+#  Source Code: https://github.com/id774/scripts
+#  License: The GPL version 3, or LGPL version 3 (Dual License).
+#  Contact: idnanashi@gmail.com
+#
+#  Usage:
+#      ./smart_check short
+#      ./smart_check long
+#  This script is intended to be executed periodically by cron.
+#
+#  Cron Usage:
+#      Create cron entries like the following:
+#      11 02 * * 6 root /path/to/smart_check short
+#      11 03 1 * * root /path/to/smart_check long
+#
+#  Configuration:
+#  /etc/cron.config/smart_check.conf is shared with smart_check.sh. This
+#  script uses only ADMIN_MAIL_ADDRESS, the address that receives the log
+#  when a problem is found (optional).
+#
+#  Exit Status:
+#  0: The self-tests were processed without problems, or usage was displayed.
+#  1: This script could not start, or smart_check.sh was not found.
+#  3: The configuration file was not found.
+#  Other: Exit status of smart_check.sh.
+#
+#  Notes:
+#  - Tests missed while the computer is off are not started later.
+#
+#  Version History:
+#  v1.0 2026-12-27
+#       Initial release.
+#
+########################################################################
+
+# Display full script header information extracted from the top comment block
+usage() {
+    awk '
+        BEGIN { in_header = 0 }
+        /^#+$/ && length($0) >= 10 { if (!in_header) { in_header = 1; next } else exit }
+        in_header && /^# ?/ { print substr($0, 3) }
+    ' "$0"
+    exit 0
+}
+
+# Check if the script is running from cron
+is_running_from_cron() {
+    if tty -s; then
+        return 1  # Terminal attached (interactive session)
+    else
+        return 0  # No terminal (likely cron)
+    fi
+}
+
+# Check if JOBLOG is writable
+is_joblog_writable() {
+    if [ ! -w "$JOBLOG" ] && ! touch "$JOBLOG" 2>/dev/null; then
+        echo "[ERROR] JOBLOG is not writable: $JOBLOG" >&2
+        exit 1
+    fi
+}
+
+# Initialize environment and log job start
+initialize() {
+    JOBLOG="/var/log/sysadmin/smart_check.log"
+    SCRIPT="/etc/cron.exec/smart_check.sh"
+    CONFIG_FILE="/etc/cron.config/smart_check.conf"
+    ADMIN_MAIL_ADDRESS=""
+    CHECK_STATUS=0
+
+    if ! is_running_from_cron; then
+        echo "[ERROR] This script is intended to be run by cron only." >&2
+        exit 1
+    fi
+
+    if [ -f "$CONFIG_FILE" ]; then
+        . "$CONFIG_FILE"
+    else
+        echo "[ERROR] Configuration file not found: $CONFIG_FILE" >&2
+        exit 3
+    fi
+
+    is_joblog_writable
+
+    echo -n "*** $0: Job started on $(hostname) at " >> "$JOBLOG" 2>&1
+    date "+%Y/%m/%d %T" >> "$JOBLOG" 2>&1
+}
+
+# Execute the main script
+call_main_script() {
+    if [ -x "$SCRIPT" ]; then
+        echo "[INFO] Executing: $SCRIPT $1" >> "$JOBLOG" 2>&1
+        "$SCRIPT" "$1" >> "$JOBLOG" 2>&1
+        CHECK_STATUS=$?
+    else
+        echo "[ERROR] SMART check script not found or not executable: $SCRIPT" >> "$JOBLOG" 2>&1
+        CHECK_STATUS=1
+    fi
+}
+
+# Send the job log via email if a problem was found and an address is defined
+send_mail_to_admin() {
+    if [ "$CHECK_STATUS" -ne 0 ] && [ -n "$ADMIN_MAIL_ADDRESS" ]; then
+        cat -v "$JOBLOG" | nkf -w | mail -s "[cron][$(hostname)] SMART Check Log" "$ADMIN_MAIL_ADDRESS"
+    fi
+}
+
+# Finalize and log job completion
+finalize() {
+    echo -n "*** $0: Job ended on $(hostname) at " >> "$JOBLOG" 2>&1
+    date "+%Y/%m/%d %T" >> "$JOBLOG" 2>&1
+    echo >> "$JOBLOG" 2>&1
+}
+
+# Main entry point of the script
+main() {
+    case "$1" in
+        short|long) ;;
+        *) usage ;;
+    esac
+
+    initialize
+    call_main_script "$1"
+    finalize
+
+    send_mail_to_admin
+
+    return "$CHECK_STATUS"
+}
+
+# Execute main function
+main "$@"
