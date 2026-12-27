@@ -45,7 +45,7 @@
 #        * Refresh jobs in this order through their existing installers:
 #          deferred-sync, get_resources, chkrootkit, clamscan,
 #          apache_log_analysis, fix-permissions, munin-symlink, munin-sync,
-#          run_tests, and rsync_backup.
+#          run_tests, rsync_backup, and smart_check.
 #    - Python user environment:
 #        * When /opt/python/current/bin/python exists, configure IPython dotfiles (setup_dot_ipython.sh).
 #    - Permissions & kernel tuning:
@@ -84,6 +84,8 @@
 #  - Individual cron installer failures are reported without stopping setup.
 #
 #  Version History:
+#  v2.7 2026-12-27
+#       Refresh the smart_check cron job when it is configured.
 #  v2.6 2026-12-18
 #       Copy SSH files with install_dotfiles.sh, including keys for the admin
 #       account.
@@ -425,6 +427,7 @@ reinstall_cronjobs() {
     reinstall_cronjob /etc/cron.d/munin-sync "$SCRIPTS/installer/install_munin-sync.sh"
     reinstall_cronjob /etc/cron.d/run_tests "$SCRIPTS/installer/install_run_tests.sh"
     reinstall_cronjob /etc/cron.hourly/rsync_backup "$SCRIPTS/installer/install_rsync_backup.sh"
+    reinstall_cronjob /etc/cron.d/smart_check "$SCRIPTS/installer/install_smart_check.sh"
 }
 
 setup_dot_ipython() {

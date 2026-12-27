@@ -49,7 +49,7 @@ header for invocation details.
 | Networking and transfers | `pyping.py`, `wakeonlan.py`, `send_files.sh` | Check reachability and transfer data |
 | Dashcam and GPX | `dashcam_sync.sh`, `gpx_sync.sh` | Synchronize media and location data |
 | Development and testing | `pyck.py`, `check_header_doc.py`, `run_tests.sh` | Validate code and repository conventions |
-| System administration | `get_resources.sh`, `check_reboot.sh`, `server_alive_check.sh` | Inspect system state and availability |
+| System administration | `get_resources.sh`, `check_reboot.sh`, `server_alive_check.sh`, `smart_check.sh` | Inspect system state and availability |
 | Other utilities | `namecalc.py`, `simple_passwd.py` | Small standalone tools |
 
 ## 3. HTML, Writing, and Content Transformation
@@ -444,6 +444,11 @@ Restarts the SSH daemon with configuration-handling support.
 Checks freshness of server liveness markers and reports stale hosts according to
 its monitoring policy.
 
+### smart_check.sh
+
+Runs SMART self-tests on configured disks and reports problems found in their
+SMART information.
+
 ### userlist.py
 
 Lists system users.
@@ -502,7 +507,7 @@ workflow.
 | Languages and runtimes | `install_python.sh`, `install_miniforge.sh`, `install_ruby.sh`, `install_nodejs.sh` | Development runtimes |
 | Developer tools | `install_npm.sh`, `install_safe-chain.sh`, `install_vscode.sh` | CLI tools and editors |
 | Claude clients | `install_claude_desktop.sh`, `install_claude_code.sh` | Desktop and CLI applications |
-| Monitoring and scheduled operations | `install_clamscan.sh`, `install_munin.sh`, `install_rsync_backup.sh` | Periodic jobs |
+| Monitoring and scheduled operations | `install_clamscan.sh`, `install_munin.sh`, `install_rsync_backup.sh`, `install_smart_check.sh` | Periodic jobs |
 | System and security configuration | `setup_iptables.sh`, `setup_pamd.sh`, `setup_dos_guard.sh` | Security and system settings |
 | Google Chrome | `install_google_chrome.sh` | Browser installation |
 
@@ -810,6 +815,10 @@ configuration.
 
 Deploys automated repository test execution.
 
+### install_smart_check.sh
+
+Deploys scheduled SMART self-tests for configured disks.
+
 ## 24. System and Security Configuration Installers
 
 Scripts that change system configuration, authentication, services, and
@@ -962,6 +971,10 @@ Performs removable-disk backup and synchronization with device checks.
 
 Runs the scheduled interpreter-matrix tests and repository checks.
 
+### cron/bin/smart_check
+
+Starts scheduled SMART self-tests and records their results.
+
 ## 27. Cron Configuration
 
 `cron/etc/` supplies configuration, scheduling, and log rotation assets for
@@ -971,8 +984,8 @@ configuration without documenting its internal settings.
 | Asset type | Files |
 | --- | --- |
 | Job configuration | `clamscan.conf`, `fix-permissions.conf`, `munin-symlink.conf`, `munin-sync.conf`, `rsync_backup.conf`, `run_tests.conf` |
-| Cron definitions | `cron.d/clamscan`, `cron.d/reboot`, `cron.d/shutdown` |
-| Log rotation | `logrotate.d/apache2`, `logrotate.d/apache_summary`, `logrotate.d/chkrootkit`, `logrotate.d/clamscan`, `logrotate.d/fix-permissions`, `logrotate.d/resources`, `logrotate.d/rsync_backup`, `logrotate.d/run_tests` |
+| Cron definitions | `cron.d/clamscan`, `cron.d/reboot`, `cron.d/shutdown`, `cron.d/smart_check` |
+| Log rotation | `logrotate.d/apache2`, `logrotate.d/apache_summary`, `logrotate.d/chkrootkit`, `logrotate.d/clamscan`, `logrotate.d/fix-permissions`, `logrotate.d/resources`, `logrotate.d/rsync_backup`, `logrotate.d/run_tests`, `logrotate.d/smart_check` |
 
 ## 28. Support Configuration under etc/
 
@@ -995,6 +1008,7 @@ files, without reproducing configuration contents.
 | rsyslog | `rsyslog.d/10-cron.conf`, `rsyslog.d/30-postfix.conf` |
 | SD-card extraction | `sd_extract.conf` |
 | File transfer | `send_files.conf` |
+| SMART self-tests | `smart_check.conf` |
 | SSH | `sshd_config.d/000-sshdconfig.conf` |
 | sudo | `sudoers`, `sudoers_macos` |
 | Xfce | `xfce/terminalrc` |
@@ -1102,7 +1116,7 @@ in full here.
 | Manage Git repositories | `git-all-pull.sh`, `git-archive-repo.sh`, `git-create-repo.sh`, `remove-repo.sh` |
 | Inspect disks and mountpoints | `get-device.sh`, `get-mountpoint.sh`, `get-serial.sh` |
 | Access encrypted storage | `luksmount.py`, `tcmount.py` |
-| Inspect system status | `get_resources.sh`, `check_reboot.sh`, `server_alive_check.sh` |
+| Inspect system status | `get_resources.sh`, `check_reboot.sh`, `server_alive_check.sh`, `smart_check.sh` |
 | Transfer or synchronize data | `send_files.sh`, `dashcam_sync.sh`, `gpx_sync.sh`, `sd_extract.sh` |
 | Analyze web traffic | `apache_log_analysis.sh`, `apache_blog_analysis.py` |
 | Validate and maintain code | `pyck.py`, `find_pycompat.py`, `check_header_doc.py`, `run_tests.sh` |
@@ -1111,7 +1125,7 @@ in full here.
 | Install Conda and Node.js runtimes | `installer/install_miniforge.sh`, `installer/install_nodejs.sh` |
 | Install development tools | `installer/install_npm.sh`, `installer/install_safe-chain.sh`, `installer/install_vscode.sh` |
 | Install Claude clients | `installer/install_claude_desktop.sh`, `installer/install_claude_code.sh` |
-| Deploy scheduled monitoring | `installer/install_clamscan.sh`, `installer/install_chkrootkit.sh`, `installer/install_munin.sh`, `installer/install_rsync_backup.sh` |
+| Deploy scheduled monitoring | `installer/install_clamscan.sh`, `installer/install_chkrootkit.sh`, `installer/install_munin.sh`, `installer/install_rsync_backup.sh`, `installer/install_smart_check.sh` |
 | Configure system security | `installer/setup_iptables.sh`, `installer/setup_pamd.sh`, `installer/setup_dos_guard.sh` |
 | Manage package upgrades | `apt-upgrade.sh`, `brew-upgrade.sh`, `dpkg-hold.sh` |
 
