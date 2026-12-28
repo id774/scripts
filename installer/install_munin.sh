@@ -29,6 +29,18 @@
 #  - Munin Node uses IPv4 when its configuration specifies a wildcard
 #    listening address, preserving inline comments and symbolic links.
 #    Explicit listening addresses and unchanged files are not rewritten.
+#  - This script also sets up monitoring of the local host by creating the
+#    following files. It creates the second file only if the
+#    process_monitoring plugin is installed. It never changes either file
+#    if it already exists.
+#      /etc/munin/munin-conf.d/localhost.conf
+#      /etc/munin/plugin-conf.d/local
+#  - If one of these files cannot be created, the script displays a warning
+#    and continues without it.
+#  - Settings in other Munin configuration files are outside the scope of
+#    this check. The created files may override them. If you keep settings
+#    for the local host or the plugin in other files, move them to the two
+#    files above before running this script.
 #
 #  Exit Status:
 #  - If the system is not Linux, the script exits with an error.
@@ -36,6 +48,8 @@
 #  - Errors from underlying commands should be resolved based on their output.
 #
 #  Version History:
+#  v1.9 2026-12-28
+#       Set up monitoring of the local host during installation.
 #  v1.8 2026-12-22
 #       Replace Munin Node wildcard addresses with IPv4 while preserving
 #       comments, symbolic links, and unchanged configuration files.
@@ -183,6 +197,76 @@ configure_munin_node() {
     fi
 }
 
+# Check whether a path exists, even if it is a broken symbolic link
+path_exists() {
+    sudo test -e "$1" || sudo test -L "$1"
+}
+
+# Tell Munin to collect data from the local host
+create_node_definition() {
+    NODE_CONF="/etc/munin/munin-conf.d/localhost.conf"
+
+    if path_exists "$NODE_CONF"; then
+        echo "[INFO] Keeping the existing file: $NODE_CONF"
+        return 0
+    fi
+
+    HOST_FQDN=$(hostname -f 2>/dev/null)
+    if [ -z "$HOST_FQDN" ]; then
+        echo "[WARN] $NODE_CONF was not created because the host name could not be determined. The script will continue." >&2
+        return 0
+    fi
+
+    echo "[INFO] Creating $NODE_CONF..."
+    if ! sudo tee "$NODE_CONF" > /dev/null <<EOF
+[$HOST_FQDN]
+    address 127.0.0.1
+    use_node_name yes
+EOF
+    then
+        # An incomplete file would be kept as an existing file on the next run
+        sudo rm -f "$NODE_CONF"
+        echo "[WARN] $NODE_CONF could not be created. The script will continue." >&2
+        return 0
+    fi
+    sudo chmod 0644 "$NODE_CONF"
+}
+
+# Choose which processes the process_monitoring plugin monitors
+create_plugin_configuration() {
+    PLUGIN_CONF="/etc/munin/plugin-conf.d/local"
+
+    if path_exists "$PLUGIN_CONF"; then
+        echo "[INFO] Keeping the existing file: $PLUGIN_CONF"
+        return 0
+    fi
+
+    echo "[INFO] Creating $PLUGIN_CONF..."
+    if ! sudo tee "$PLUGIN_CONF" > /dev/null <<'EOF'
+[process_monitoring]
+user root
+env.postgres 0
+env.mysql 0
+env.xrdp 0
+EOF
+    then
+        # An incomplete file would be kept as an existing file on the next run
+        sudo rm -f "$PLUGIN_CONF"
+        echo "[WARN] $PLUGIN_CONF could not be created. The script will continue." >&2
+        return 0
+    fi
+    sudo chmod 0644 "$PLUGIN_CONF"
+}
+
+# Set up monitoring of the local host
+configure_local_monitoring() {
+    create_node_definition
+
+    if [ -f /usr/local/share/munin/plugins/process_monitoring ]; then
+        create_plugin_configuration
+    fi
+}
+
 # Configure authentication
 configure_authentication() {
     echo "[INFO] Configuring Munin authentication..."
@@ -219,7 +303,7 @@ main() {
     # Perform initial checks
     check_system
     check_scripts
-    check_commands systemctl apt-get cp chown chmod rm ln grep sed
+    check_commands systemctl apt-get cp chown chmod rm ln grep sed tee hostname
     check_sudo
     check_sed_follow_symlinks
 
@@ -227,6 +311,7 @@ main() {
     install_munin
     configure_munin
     configure_munin_node
+    configure_local_monitoring
     configure_authentication
     restart_services
     "$SCRIPTS/installer/munin_plugins_links.sh" -c
