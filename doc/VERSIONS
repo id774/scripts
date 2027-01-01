@@ -8,6 +8,7 @@ v2.0.6 (Release Date: TBD)
 - Set up Munin monitoring of the local host in install_munin.sh.
 - Add data_sync.sh to synchronize configured directories and normalize the
   ownership and permissions of their destination.
+- Fix the US layout applied to Mozc by debian_gnome_flashback_setup.sh.
 
 v2.0.5 (2026-12-25)
 -------------------
