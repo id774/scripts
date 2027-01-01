@@ -329,7 +329,7 @@ show_plan() {
     for area in $AREAS; do
         echo "[INFO] Data area to normalize: $DEST_ROOT/$area ($DEST_OWNER:$DEST_GROUP, directories $DEST_DIR_MODE, files $DEST_FILE_MODE)"
     done
-    echo "[WARN] Files that exist only in the synchronized destination directories will be deleted."
+    echo "[INFO] Files that exist only in the synchronized destination directories will be deleted."
 }
 
 # Ask the user to confirm the synchronization from the terminal
