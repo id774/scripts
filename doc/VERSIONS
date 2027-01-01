@@ -6,6 +6,8 @@ v2.0.6 (Release Date: TBD)
 - Add smart_check.sh to run SMART self-tests on configured disks, with an
   installer that schedules it as a cron job.
 - Set up Munin monitoring of the local host in install_munin.sh.
+- Add data_sync.sh to synchronize configured directories and normalize the
+  ownership and permissions of their destination.
 
 v2.0.5 (2026-12-25)
 -------------------
