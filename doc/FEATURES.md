@@ -174,6 +174,12 @@ Cleans temporary and cache files on Linux and macOS using target-specific
 retention periods. It intentionally clears the contents of `$HOME/.cache`
 regardless of age.
 
+### data_sync.sh
+
+Synchronizes configured directories to another location and normalizes their
+ownership and permissions. Deletes files that exist only in the destination.
+Performs a dry run unless execution is requested.
+
 ### dirsize.py
 
 Reports the sizes of files directly within a directory without recursively
@@ -999,6 +1005,7 @@ files, without reproducing configuration contents.
 | Apache | `apache/mods-available/evasive.conf`, `apache/sites-available/hostname.sitename.conf`, `apache_ignore.list` |
 | APT | `apt.conf`, `apt.conf.d/` |
 | Dashcam | `dashcam_sync.conf` |
+| Data synchronization | `data_sync.conf` |
 | fail2ban | `fail2ban/filter.d/apache-evasive.conf`, `fail2ban/jail.local` |
 | Git archives | `git-archive-repo.conf` |
 | GNOME | `gnome/gnome-shortcuts.conf`, `gnome/gnome-wm-keys.conf` |
@@ -1117,7 +1124,7 @@ in full here.
 | Inspect disks and mountpoints | `get-device.sh`, `get-mountpoint.sh`, `get-serial.sh` |
 | Access encrypted storage | `luksmount.py`, `tcmount.py` |
 | Inspect system status | `get_resources.sh`, `check_reboot.sh`, `server_alive_check.sh`, `smart_check.sh` |
-| Transfer or synchronize data | `send_files.sh`, `dashcam_sync.sh`, `gpx_sync.sh`, `sd_extract.sh` |
+| Transfer or synchronize data | `send_files.sh`, `dashcam_sync.sh`, `data_sync.sh`, `gpx_sync.sh`, `sd_extract.sh` |
 | Analyze web traffic | `apache_log_analysis.sh`, `apache_blog_analysis.py` |
 | Validate and maintain code | `pyck.py`, `find_pycompat.py`, `check_header_doc.py`, `run_tests.sh` |
 | Provision Debian or macOS | `installer/debian_init.sh`, `installer/macos_setup.sh` |
