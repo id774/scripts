@@ -12,10 +12,9 @@
 #  Without options, the script performs a dry run and changes nothing.
 #  The actual synchronization requires an option and a confirmation.
 #
-#  The first component of each configured path is its data area, such as
-#  base in base/user1. During the actual synchronization, the ownership and
-#  permissions of each destination data area are normalized both before and
-#  after its directories are synchronized.
+#  During the actual synchronization, the ownership and permissions of the
+#  configured destination directories are normalized both before and after
+#  the synchronization.
 #
 #  Author: id774 (More info: https://id774.net)
 #  Source Code: https://github.com/id774/scripts
@@ -40,13 +39,14 @@
 #  2. ../etc/data_sync.conf relative to the directory of this script
 #
 #  All of the following variables are required.
-#  - SOURCE_ROOT: Directory that contains the source data areas.
-#  - DEST_ROOT: Directory that contains the destination data areas.
-#  - SYNC_DIRS: Paths to synchronize, relative to both roots.
-#  - DEST_OWNER: Owner of the destination data areas.
-#  - DEST_GROUP: Group of the destination data areas.
-#  - DEST_DIR_MODE: Permissions of directories in the destination data areas.
-#  - DEST_FILE_MODE: Permissions of files in the destination data areas.
+#  - SOURCE_ROOT: Source root directory.
+#  - DEST_ROOT: Destination root directory.
+#  - SYNC_DIRS: Directories to synchronize, relative to both roots.
+#  - NORMALIZE_DIRS: Directories to normalize, relative to DEST_ROOT.
+#  - DEST_OWNER: Owner applied to the normalized directories.
+#  - DEST_GROUP: Group applied to the normalized directories.
+#  - DEST_DIR_MODE: Permissions applied to directories.
+#  - DEST_FILE_MODE: Permissions applied to files.
 #
 #  Requirements:
 #  - Linux system with GNU du and rsync.
@@ -64,20 +64,17 @@
 #  127: Required command is not found.
 #
 #  Notes:
-#  - Normalization covers the whole destination data area, including
-#    directories that are not listed in SYNC_DIRS.
+#  - Normalization covers everything in NORMALIZE_DIRS, including directories
+#    that are not listed in SYNC_DIRS.
 #  - All directories are checked before anything is changed. The run is
 #    refused if any source directory is missing or empty. Only the listed
 #    directory itself is checked, not the directories inside it.
-#  - A listed source directory must not be a symbolic link. Symbolic links
-#    inside a source directory are copied as links.
-#  - The path from the destination root to the parent of a synchronized
-#    directory must not contain symbolic links.
-#  - A source directory and its destination data area must not contain each
-#    other.
+#  - Paths must be written as actual paths without symbolic links. Symbolic
+#    links inside a source directory are copied as links.
+#  - SOURCE_ROOT and DEST_ROOT must not contain each other.
 #  - The run stops at the first failure. If a synchronization fails, the
-#    final normalization of that data area is not performed. Run the script
-#    again after correcting the problem.
+#    final normalization is not performed. Run the script again after
+#    correcting the problem.
 #  - The dry run does not use sudo. It fails if it cannot read a source
 #    directory.
 #
@@ -132,202 +129,96 @@ load_config() {
             exit 3
         fi
     fi
-
-    # Do not accept values inherited from the environment.
-    SOURCE_ROOT=""
-    DEST_ROOT=""
-    SYNC_DIRS=""
-    DEST_OWNER=""
-    DEST_GROUP=""
-    DEST_DIR_MODE=""
-    DEST_FILE_MODE=""
     . "$CONFIG_FILE"
     echo "[INFO] Loaded configuration from $CONFIG_FILE."
 }
 
-# Report an invalid configuration and terminate
-refuse_config() {
-    echo "[ERROR] $*" >&2
-    exit 4
-}
-
-# Check that a required variable is set to more than whitespace
-require_value() {
-    case "$2" in
-        *[![:space:]]*) ;;
-        *) refuse_config "$1 is not set." ;;
-    esac
-}
-
-# Check that a root is an absolute path other than the root directory
-validate_root() {
-    case "$2" in
-        /*) ;;
-        *) refuse_config "$1 must be an absolute path: $2" ;;
-    esac
-
-    # This also rejects "/" itself and a path that ends with a slash.
-    case "$2/" in
-        *//*|*/./*|*/../*) refuse_config "$1 is not a valid path: $2" ;;
-    esac
-}
-
-# Check that permissions are a 3-digit or 4-digit octal number
-validate_mode() {
-    case "$2" in
-        [0-7][0-7][0-7]|[0-7][0-7][0-7][0-7]) ;;
-        *) refuse_config "$1 must be a 3-digit or 4-digit octal number: $2" ;;
-    esac
-}
-
-# Check that every path names a directory below a data area
-validate_sync_dirs() {
-    for sync_dir in $SYNC_DIRS; do
-        case "/$sync_dir/" in
-            *//*|*/./*|*/../*) refuse_config "SYNC_DIRS contains an invalid path: $sync_dir" ;;
-        esac
-        case "$sync_dir" in
-            */*) ;;
-            *) refuse_config "SYNC_DIRS must name a directory below a data area: $sync_dir" ;;
-        esac
-    done
-}
-
-# Check that the owner and group are known before chmodtree changes anything
-validate_accounts() {
-    # chmodtree selects entries with find, so find decides what is accepted.
-    if ! find / -prune -user "$DEST_OWNER" -group "$DEST_GROUP" >/dev/null; then
-        refuse_config "DEST_OWNER or DEST_GROUP is not valid: $DEST_OWNER:$DEST_GROUP"
-    fi
-}
-
-# Check all configuration values
+# Check the configuration values
 validate_config() {
-    # chmodtree silently skips a normalization whose value is empty, so an
-    # empty owner, group, or mode must not reach it.
-    require_value SOURCE_ROOT "$SOURCE_ROOT"
-    require_value DEST_ROOT "$DEST_ROOT"
-    require_value SYNC_DIRS "$SYNC_DIRS"
-    require_value DEST_OWNER "$DEST_OWNER"
-    require_value DEST_GROUP "$DEST_GROUP"
-    require_value DEST_DIR_MODE "$DEST_DIR_MODE"
-    require_value DEST_FILE_MODE "$DEST_FILE_MODE"
+    if [ -z "$SOURCE_ROOT" ] || [ -z "$DEST_ROOT" ] || [ -z "$SYNC_DIRS" ] ||
+        [ -z "$NORMALIZE_DIRS" ] || [ -z "$DEST_OWNER" ] || [ -z "$DEST_GROUP" ] ||
+        [ -z "$DEST_DIR_MODE" ] || [ -z "$DEST_FILE_MODE" ]; then
+        echo "[ERROR] One or more configuration variables are not set. Please check your data_sync.conf." >&2
+        exit 4
+    fi
 
-    validate_root SOURCE_ROOT "$SOURCE_ROOT"
-    validate_root DEST_ROOT "$DEST_ROOT"
-    validate_sync_dirs
-    validate_accounts
-    validate_mode DEST_DIR_MODE "$DEST_DIR_MODE"
-    validate_mode DEST_FILE_MODE "$DEST_FILE_MODE"
+    # The shell would expand these characters when it splits the lists.
+    if echo "$SYNC_DIRS $NORMALIZE_DIRS" | grep '[*?[]' >/dev/null; then
+        echo "[ERROR] SYNC_DIRS and NORMALIZE_DIRS must not contain *, ?, or [." >&2
+        exit 4
+    fi
+
+    # An overlap would let rsync delete the source itself.
+    case "$SOURCE_ROOT/" in
+        "$DEST_ROOT"/*)
+            echo "[ERROR] SOURCE_ROOT must not be inside DEST_ROOT." >&2
+            exit 4
+            ;;
+    esac
+    case "$DEST_ROOT/" in
+        "$SOURCE_ROOT"/*)
+            echo "[ERROR] DEST_ROOT must not be inside SOURCE_ROOT." >&2
+            exit 4
+            ;;
+    esac
+
+    for mode in "$DEST_DIR_MODE" "$DEST_FILE_MODE"; do
+        if ! echo "$mode" | grep -E '^[0-7]{3,5}$' >/dev/null; then
+            echo "[ERROR] Permissions must be a 3-digit to 5-digit octal number: $mode" >&2
+            exit 4
+        fi
+    done
+
+    # chmodtree would change permissions before it rejects an unknown name.
+    if ! find / -prune -user "$DEST_OWNER" -group "$DEST_GROUP" >/dev/null; then
+        echo "[ERROR] DEST_OWNER or DEST_GROUP is not valid: $DEST_OWNER:$DEST_GROUP" >&2
+        exit 4
+    fi
 }
 
-# Run a command with sudo only during the actual synchronization
-run_command() {
-    if [ "$EXECUTE" = true ]; then
-        sudo "$@"
-    else
-        "$@"
-    fi
-}
-
-# Check where the source and destination of one path are actually located
-check_resolved_paths() {
-    if ! source_path=$(run_command readlink -f "$SOURCE_ROOT/$1") ||
-        ! dest_root_path=$(run_command readlink -f "$DEST_ROOT") ||
-        ! dest_parent_path=$(run_command readlink -f "$DEST_ROOT/${1%/*}"); then
-        echo "[ERROR] Failed to resolve the source or destination: $1" >&2
+# Check that a directory exists and is written as its actual path
+check_directory() {
+    if ! $SUDO test -d "$1"; then
+        echo "[ERROR] Directory not found: $1" >&2
         return 1
     fi
-
-    # rsync would follow such a link and delete files in the linked directory,
-    # while chmodtree would not follow it.
-    if [ "$dest_parent_path" != "$dest_root_path/${1%/*}" ]; then
-        echo "[ERROR] Destination path contains a symbolic link: $DEST_ROOT/${1%/*}" >&2
+    if [ "$($SUDO readlink -f "$1")" != "$1" ]; then
+        echo "[ERROR] Directory must be written as its actual path: $1" >&2
         return 1
     fi
-
-    # An overlap would let the run modify or delete the source itself.
-    dest_area_path="$dest_root_path/${1%%/*}"
-    case "$source_path/" in
-        "$dest_area_path"/*) overlap=true ;;
-        *) overlap=false ;;
-    esac
-    case "$dest_area_path/" in
-        "$source_path"/*) overlap=true ;;
-    esac
-    if [ "$overlap" = true ]; then
-        echo "[ERROR] Source directory and destination data area overlap: $source_path, $dest_area_path" >&2
-        return 1
-    fi
-
     return 0
 }
 
-# Check the source and destination of one path
+# Check all directories before anything is changed
 check_directories() {
-    source_dir="$SOURCE_ROOT/$1"
-    dest_area="$DEST_ROOT/${1%%/*}"
-    dest_parent="$DEST_ROOT/${1%/*}"
+    for dir in $SYNC_DIRS; do
+        check_directory "$SOURCE_ROOT/$dir" || return 1
+        check_directory "$(dirname "$DEST_ROOT/$dir")" || return 1
 
-    # rsync would replace the destination directory with the link itself.
-    if run_command test -L "$source_dir"; then
-        echo "[ERROR] Source directory is a symbolic link: $source_dir" >&2
-        return 1
-    fi
+        # An empty source would delete everything in the destination directory.
+        if [ -z "$($SUDO ls -A "$SOURCE_ROOT/$dir")" ]; then
+            echo "[ERROR] Source directory is empty or cannot be read: $SOURCE_ROOT/$dir" >&2
+            return 1
+        fi
+    done
 
-    if ! run_command test -d "$source_dir"; then
-        echo "[ERROR] Source directory not found: $source_dir" >&2
-        return 1
-    fi
-
-    if ! source_entries=$(run_command ls -A "$source_dir"); then
-        echo "[ERROR] Source directory cannot be read: $source_dir" >&2
-        return 1
-    fi
-
-    # An empty source would delete everything in the destination directory.
-    if [ -z "$source_entries" ]; then
-        echo "[ERROR] Source directory is empty: $source_dir" >&2
-        return 1
-    fi
-
-    if [ "$dest_area" = "$HOME" ]; then
-        echo "[ERROR] Destination data area must not be the home directory: $dest_area" >&2
-        return 1
-    fi
-
-    if ! run_command test -d "$dest_parent"; then
-        echo "[ERROR] Destination directory not found: $dest_parent" >&2
-        return 1
-    fi
-
-    check_resolved_paths "$1"
-}
-
-# Check every path and collect the data areas in the configured order
-prepare_areas() {
-    AREAS=""
-    for sync_dir in $SYNC_DIRS; do
-        check_directories "$sync_dir" || return 1
-
-        area=${sync_dir%%/*}
-        case " $AREAS " in
-            *" $area "*) ;;
-            *) AREAS="$AREAS $area" ;;
-        esac
+    for dir in $NORMALIZE_DIRS; do
+        check_directory "$DEST_ROOT/$dir" || return 1
+        if [ "$DEST_ROOT/$dir" = "$HOME" ]; then
+            echo "[ERROR] The home directory must not be normalized: $HOME" >&2
+            return 1
+        fi
     done
     return 0
 }
 
-# Show what the actual synchronization is about to change
+# Show the directories to synchronize and normalize
 show_plan() {
-    echo "[INFO] Source root: $SOURCE_ROOT"
-    echo "[INFO] Destination root: $DEST_ROOT"
-    for sync_dir in $SYNC_DIRS; do
-        echo "[INFO] Directory to synchronize: $sync_dir"
+    for dir in $SYNC_DIRS; do
+        echo "[INFO] Synchronize: $SOURCE_ROOT/$dir -> $DEST_ROOT/$dir"
     done
-    for area in $AREAS; do
-        echo "[INFO] Data area to normalize: $DEST_ROOT/$area ($DEST_OWNER:$DEST_GROUP, directories $DEST_DIR_MODE, files $DEST_FILE_MODE)"
+    for dir in $NORMALIZE_DIRS; do
+        echo "[INFO] Normalize: $DEST_ROOT/$dir ($DEST_OWNER:$DEST_GROUP, directories $DEST_DIR_MODE, files $DEST_FILE_MODE)"
     done
     echo "[INFO] Files that exist only in the synchronized destination directories will be deleted."
 }
@@ -350,147 +241,88 @@ confirm_execution() {
     esac
 }
 
-# Normalize the ownership and permissions of a destination data area
-normalize_area() {
-    # GNU chmod clears the setuid and setgid bits of a directory only when the
-    # octal mode has at least five digits.
-    dir_mode=$(printf '%05o' "0$DEST_DIR_MODE")
-
-    set -- chmodtree -s -q -u "$DEST_OWNER" -g "$DEST_GROUP" \
-        -d "$dir_mode" -f "$DEST_FILE_MODE" "$DEST_ROOT/$1"
-
-    if [ "$EXECUTE" = false ]; then
-        echo "[INFO] DRY RUN: $*"
-        return 0
-    fi
-
-    echo "[INFO] Executing: $*"
-    if ! "$@"; then
-        echo "[ERROR] Failed to normalize ownership and permissions." >&2
-        return 1
-    fi
-    return 0
-}
-
-# Set USAGE_DEPTH to the depth of the deepest path listed in a data area
-set_usage_depth() {
-    USAGE_DEPTH=1
-    for sync_dir in $SYNC_DIRS; do
-        case "$sync_dir" in
-            "$1"/*) ;;
-            *) continue ;;
-        esac
-
-        depth=1
-        rest=${sync_dir#*/}
-        while [ "$rest" != "${rest#*/}" ]; do
-            rest=${rest#*/}
-            depth=$((depth + 1))
-        done
-
-        if [ "$depth" -gt "$USAGE_DEPTH" ]; then
-            USAGE_DEPTH=$depth
+# Normalize the ownership and permissions of the destination
+normalize_permissions() {
+    for dir in $NORMALIZE_DIRS; do
+        echo "[INFO] Normalizing ownership and permissions: $DEST_ROOT/$dir"
+        if ! chmodtree -s -q -u "$DEST_OWNER" -g "$DEST_GROUP" -d "$DEST_DIR_MODE" -f "$DEST_FILE_MODE" "$DEST_ROOT/$dir"; then
+            echo "[ERROR] Failed to normalize ownership and permissions: $DEST_ROOT/$dir" >&2
+            return 1
         fi
     done
-}
-
-# Show the disk usage of a data area in the destination and the source
-show_usage() {
-    set_usage_depth "$1"
-    for usage_path in "$DEST_ROOT/$1" "$SOURCE_ROOT/$1"; do
-        echo "[INFO] Executing: du --apparent-size --max-depth=$USAGE_DEPTH $usage_path | sort -k2"
-        du --apparent-size --max-depth="$USAGE_DEPTH" "$usage_path" | sort -k2
-    done
-}
-
-# Synchronize one directory, or report the changes in a dry run
-sync_directory() {
-    source_dir="$SOURCE_ROOT/$1"
-    dest_parent="$DEST_ROOT/${1%/*}/"
-
-    set -- rsync -avz --no-o --no-g --no-p --delete
-    if [ "$EXECUTE" = true ]; then
-        set -- sudo "$@"
-    else
-        set -- "$@" --dry-run
-    fi
-    set -- "$@" "$source_dir" "$dest_parent"
-
-    echo "[INFO] Executing: $*"
-    "$@"
-    rc=$?
-    if [ "$rc" -ne 0 ]; then
-        echo "[ERROR] rsync failed with status $rc: $source_dir" >&2
-        return 1
-    fi
     return 0
 }
 
-# Process one data area
-process_area() {
-    normalize_area "$1" || return 1
-    show_usage "$1"
-
-    for sync_dir in $SYNC_DIRS; do
-        case "$sync_dir" in
-            "$1"/*) sync_directory "$sync_dir" || return 1 ;;
-        esac
+# Show the disk usage of the destination and the source
+show_usage() {
+    for dir in $NORMALIZE_DIRS; do
+        for root in "$DEST_ROOT" "$SOURCE_ROOT"; do
+            echo "[INFO] du --apparent-size --max-depth=1 $root/$dir | sort -k2"
+            du --apparent-size --max-depth=1 "$root/$dir" | sort -k2
+        done
     done
+}
 
-    normalize_area "$1" || return 1
+# Synchronize the directories, or show the changes in a dry run
+sync_directories() {
+    for dir in $SYNC_DIRS; do
+        source="$SOURCE_ROOT/$dir"
+        destination="$(dirname "$DEST_ROOT/$dir")/"
 
-    # A dry run changes nothing, so the usage shown above is still current.
-    if [ "$EXECUTE" = true ]; then
-        show_usage "$1"
-    fi
+        if [ "$DRY_RUN" = true ]; then
+            echo "[INFO] rsync -avz --no-o --no-g --no-p --delete --dry-run $source $destination"
+            rsync -avz --no-o --no-g --no-p --delete --dry-run "$source" "$destination"
+        else
+            echo "[INFO] sudo rsync -avz --no-o --no-g --no-p --delete $source $destination"
+            sudo rsync -avz --no-o --no-g --no-p --delete "$source" "$destination"
+        fi
+        rc=$?
+        if [ "$rc" -ne 0 ]; then
+            echo "[ERROR] rsync failed with status $rc: $source" >&2
+            return 1
+        fi
+    done
     return 0
 }
 
 # Main entry point of the script
 main() {
-    if [ "$#" -gt 1 ]; then
-        usage
-    fi
+    [ "$#" -gt 1 ] && usage
 
-    EXECUTE=false
     case "$1" in
-        "") ;;
-        -x|--execute) EXECUTE=true ;;
+        "") DRY_RUN=true ;;
+        -x|--execute) DRY_RUN=false ;;
         *) usage ;;
     esac
 
-    check_commands dirname du find ls readlink rsync sort
-    if [ "$EXECUTE" = true ]; then
-        check_commands chmodtree
-    fi
-
+    check_commands dirname du find grep ls readlink rsync sort
     load_config
-
-    # SYNC_DIRS is split on whitespace deliberately. Disable pathname
-    # expansion so that a pattern in it cannot select other directories.
-    set -f
     validate_config
 
-    if [ "$EXECUTE" = true ]; then
+    SUDO=""
+    if [ "$DRY_RUN" = false ]; then
+        check_commands chmodtree
         check_sudo
+        SUDO="sudo"
     fi
 
-    prepare_areas || return 1
+    check_directories || return 1
+    show_plan
 
-    if [ "$EXECUTE" = true ]; then
-        show_plan
-        confirm_execution || return 1
-    fi
-
-    for area in $AREAS; do
-        process_area "$area" || return 1
-    done
-
-    if [ "$EXECUTE" = true ]; then
-        echo "[INFO] Synchronization completed successfully."
-    else
+    if [ "$DRY_RUN" = true ]; then
+        show_usage
+        sync_directories || return 1
         echo "[INFO] Dry run completed. Nothing was changed. Use -x to synchronize."
+        return 0
     fi
+
+    confirm_execution || return 1
+    normalize_permissions || return 1
+    show_usage
+    sync_directories || return 1
+    normalize_permissions || return 1
+    show_usage
+    echo "[INFO] Synchronization completed successfully."
     return 0
 }
 
