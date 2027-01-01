@@ -23,7 +23,8 @@
 #    - Appearance: prefer dark color scheme and set Adwaita-dark when available
 #    - Keyboard repeat: enabled, with default delay=200ms and interval=25ms
 #      (overridable via env)
-#    - Japanese input: register Mozc as an input source and keep existing sources
+#    - Japanese input: register Mozc as an input source and keep existing sources.
+#      Set the Mozc keyboard layout to Japanese
 #    - Profiles & autostart: install xfce4-terminal profile. Install xmodmap autostart entry
 #    - Optional: reset gnome-panel to defaults on user confirmation
 #    - Confirm before applying settings and before optional gnome-panel reset
@@ -41,12 +42,15 @@
 #    require a DBus session bus.
 #  - SCRIPTS environment variable must point to the root of this repo to load
 #    keybinding files and terminal profile.
+#  - This script assumes a Japanese (JIS) keyboard.
 #
 #  Exit Status:
 #  - If required commands are missing, execution is halted.
 #  - If DBus session is not available, execution is halted.
 #
 #  Version History:
+#  v2.9 2027-01-02
+#       Fix the US keyboard layout being applied while Mozc is active.
 #  v2.8 2026-12-23
 #       Register Mozc as an input source while keeping existing sources.
 #  v2.7 2026-11-11
@@ -308,6 +312,23 @@ register_mozc_input_source() {
     register_mozc_engine org.gnome.desktop.input-sources sources "('ibus', 'mozc-jp')"
 }
 
+# Set the Mozc layout explicitly because GNOME Flashback treats the default layout as US
+set_mozc_japanese_layout() {
+    mozc_config="${XDG_CONFIG_HOME:-$HOME/.config}/mozc/ibus_config.textproto"
+    # Mozc uses ~/.mozc instead when that directory exists.
+    [ -d "$HOME/.mozc" ] && mozc_config="$HOME/.mozc/ibus_config.textproto"
+
+    # Mozc creates its configuration file when write-cache runs.
+    if { [ ! -f "$mozc_config" ] && ! ibus write-cache; } ||
+        ! mozc_settings="$(sed 's/^\( *layout *: *\)"default"/\1"jp"/' "$mozc_config")" ||
+        ! printf '%s\n' "$mozc_settings" > "$mozc_config" ||
+        ! ibus write-cache; then
+        echo "[WARN] Failed to set the Mozc keyboard layout." >&2
+        return 0
+    fi
+    echo "[INFO] The Mozc keyboard layout was set. Log in again to apply it."
+}
+
 # ----- dconf helpers -----------------------------------------------------
 
 # Load dconf subtree from file and verify
@@ -490,7 +511,7 @@ main() {
     check_scripts
     check_session_bus
     check_desktop_installed
-    check_commands gsettings
+    check_commands gsettings ibus sed
 
     confirm_apply_settings
 
@@ -500,6 +521,7 @@ main() {
     apply_dark_mode_settings
     apply_keyboard_repeat_settings
     register_mozc_input_source
+    set_mozc_japanese_layout
     install_xfce4_terminal_profile
     install_xmodmap_autostart
     import_gnome_keybindings
