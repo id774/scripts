@@ -43,6 +43,7 @@
 #  - DEST_ROOT: Destination root directory.
 #  - SYNC_DIRS: Directories to synchronize, relative to both roots.
 #  - NORMALIZE_DIRS: Directories to normalize, relative to DEST_ROOT.
+#  - USAGE_DIRS: Directories whose disk usage is shown, relative to both roots.
 #  - DEST_OWNER: Owner applied to the normalized directories.
 #  - DEST_GROUP: Group applied to the normalized directories.
 #  - DEST_DIR_MODE: Permissions applied to directories.
@@ -136,15 +137,15 @@ load_config() {
 # Check the configuration values
 validate_config() {
     if [ -z "$SOURCE_ROOT" ] || [ -z "$DEST_ROOT" ] || [ -z "$SYNC_DIRS" ] ||
-        [ -z "$NORMALIZE_DIRS" ] || [ -z "$DEST_OWNER" ] || [ -z "$DEST_GROUP" ] ||
+        [ -z "$NORMALIZE_DIRS" ] || [ -z "$USAGE_DIRS" ] || [ -z "$DEST_OWNER" ] || [ -z "$DEST_GROUP" ] ||
         [ -z "$DEST_DIR_MODE" ] || [ -z "$DEST_FILE_MODE" ]; then
         echo "[ERROR] One or more configuration variables are not set. Please check your data_sync.conf." >&2
         exit 4
     fi
 
     # The shell would expand these characters when it splits the lists.
-    if echo "$SYNC_DIRS $NORMALIZE_DIRS" | grep '[*?[]' >/dev/null; then
-        echo "[ERROR] SYNC_DIRS and NORMALIZE_DIRS must not contain *, ?, or [." >&2
+    if echo "$SYNC_DIRS $NORMALIZE_DIRS $USAGE_DIRS" | grep '[*?[]' >/dev/null; then
+        echo "[ERROR] SYNC_DIRS, NORMALIZE_DIRS, and USAGE_DIRS must not contain *, ?, or [." >&2
         exit 4
     fi
 
@@ -209,6 +210,11 @@ check_directories() {
             return 1
         fi
     done
+
+    for dir in $USAGE_DIRS; do
+        check_directory "$DEST_ROOT/$dir" || return 1
+        check_directory "$SOURCE_ROOT/$dir" || return 1
+    done
     return 0
 }
 
@@ -255,7 +261,7 @@ normalize_permissions() {
 
 # Show the disk usage of the destination and the source
 show_usage() {
-    for dir in $NORMALIZE_DIRS; do
+    for dir in $USAGE_DIRS; do
         for root in "$DEST_ROOT" "$SOURCE_ROOT"; do
             echo "[INFO] du --apparent-size --max-depth=1 $root/$dir | sort -k2"
             du --apparent-size --max-depth=1 "$root/$dir" | sort -k2
